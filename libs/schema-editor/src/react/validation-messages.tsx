@@ -1,6 +1,7 @@
 import { FieldError } from '@cv/internal-ui'
 
 import type { ValidationIssue } from '../core'
+import { useEditorText } from './editor-messages'
 
 type IssueMap = ReadonlyMap<string, ReadonlyArray<ValidationIssue>>
 
@@ -36,26 +37,32 @@ export const FieldMessages = ({
   messages,
 }: {
   readonly messages: ReadonlyArray<string>
-}) => (
-  <>
-    {messages.map((message) => (
-      <FieldError match key={message}>
-        {message}
-      </FieldError>
-    ))}
-  </>
-)
+}) => {
+  const text = useEditorText()
+  return (
+    <>
+      {messages.map((message) => (
+        <FieldError match key={message}>
+          {text(message)}
+        </FieldError>
+      ))}
+    </>
+  )
+}
 
 export const GroupMessages = ({
   messages,
 }: {
   readonly messages: ReadonlyArray<string>
-}) => (
-  <>
-    {messages.map((message) => (
-      <p className="text-xs font-medium text-destructive" key={message}>
-        {message}
-      </p>
-    ))}
-  </>
-)
+}) => {
+  const text = useEditorText()
+  return (
+    <>
+      {messages.map((message) => (
+        <p className="text-xs font-medium text-destructive" key={message}>
+          {text(message)}
+        </p>
+      ))}
+    </>
+  )
+}

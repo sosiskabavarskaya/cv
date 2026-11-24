@@ -7,6 +7,10 @@ import {
   type ValidationResult,
   validateSchemaValue,
 } from '../core'
+import {
+  EditorTranslationContext,
+  type SchemaEditorTranslation,
+} from './editor-messages'
 import { NodeEditor } from './node-editor'
 
 export interface SchemaEditorProps<
@@ -19,6 +23,7 @@ export interface SchemaEditorProps<
   readonly validate?: boolean
   readonly onValidationChange?: (result: ValidationResult) => void
   readonly className?: string
+  readonly translate?: SchemaEditorTranslation
 }
 
 export const SchemaEditor = <
@@ -31,7 +36,9 @@ export const SchemaEditor = <
   validate = true,
   onValidationChange,
   className,
+  translate,
 }: SchemaEditorProps<S>) => {
+  const inheritedTranslation = React.useContext(EditorTranslationContext)
   const inspection = React.useMemo(() => inspectSchema(schema), [schema])
   const validation = React.useMemo<ValidationResult>(
     () =>
@@ -50,14 +57,18 @@ export const SchemaEditor = <
   }, [onValidationChange, validation])
 
   return (
-    <NodeEditor
-      descriptor={inspection.descriptor}
-      value={value}
-      onChange={onChange}
-      pointer=""
-      issues={issueMap}
-      disabled={disabled}
-      className={className}
-    />
+    <EditorTranslationContext.Provider
+      value={translate ?? inheritedTranslation}
+    >
+      <NodeEditor
+        descriptor={inspection.descriptor}
+        value={value}
+        onChange={onChange}
+        pointer=""
+        issues={issueMap}
+        disabled={disabled}
+        className={className}
+      />
+    </EditorTranslationContext.Provider>
   )
 }

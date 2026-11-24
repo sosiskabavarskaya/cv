@@ -10,6 +10,7 @@ import {
 import * as React from 'react'
 
 import type { EditorDescriptor, JsonPrimitive } from '../core'
+import { useEditorText } from './editor-messages'
 import type { NodeEditorProps } from './editor-types'
 import { FieldMessages, issueMessages } from './validation-messages'
 
@@ -38,6 +39,7 @@ export const PrimitiveEditor = ({
   className,
 }: PrimitiveEditorProps) => {
   const id = React.useId()
+  const text = useEditorText()
   const messages = issueMessages(issues, pointer)
   const invalid = messages.length > 0
   const title = label ?? descriptor.title
@@ -47,9 +49,9 @@ export const PrimitiveEditor = ({
     case 'string':
       return (
         <Field className={className} invalid={invalid}>
-          {title ? <FieldLabel htmlFor={id}>{title}</FieldLabel> : null}
+          {title ? <FieldLabel htmlFor={id}>{text(title)}</FieldLabel> : null}
           {description ? (
-            <FieldDescription>{description}</FieldDescription>
+            <FieldDescription>{text(description)}</FieldDescription>
           ) : null}
           <Textarea
             id={id}
@@ -64,9 +66,9 @@ export const PrimitiveEditor = ({
     case 'number':
       return (
         <Field className={className} invalid={invalid}>
-          {title ? <FieldLabel htmlFor={id}>{title}</FieldLabel> : null}
+          {title ? <FieldLabel htmlFor={id}>{text(title)}</FieldLabel> : null}
           {description ? (
-            <FieldDescription>{description}</FieldDescription>
+            <FieldDescription>{text(description)}</FieldDescription>
           ) : null}
           <Input
             id={id}
@@ -100,10 +102,10 @@ export const PrimitiveEditor = ({
               aria-invalid={invalid}
               onCheckedChange={(checked) => onChange(checked === true)}
             />
-            {title ? <FieldLabel htmlFor={id}>{title}</FieldLabel> : null}
+            {title ? <FieldLabel htmlFor={id}>{text(title)}</FieldLabel> : null}
           </div>
           {description ? (
-            <FieldDescription>{description}</FieldDescription>
+            <FieldDescription>{text(description)}</FieldDescription>
           ) : null}
           <FieldMessages messages={messages} />
         </Field>
@@ -111,12 +113,12 @@ export const PrimitiveEditor = ({
     case 'literal':
       return (
         <Field className={className} invalid={invalid}>
-          {title ? <FieldLabel htmlFor={id}>{title}</FieldLabel> : null}
+          {title ? <FieldLabel htmlFor={id}>{text(title)}</FieldLabel> : null}
           <Input
             id={id}
             disabled={disabled}
             readOnly
-            value={String(descriptor.value)}
+            value={text(String(descriptor.value))}
           />
           <FieldMessages messages={messages} />
         </Field>
@@ -127,18 +129,20 @@ export const PrimitiveEditor = ({
       )
       return (
         <Field className={className} invalid={invalid}>
-          {title ? <FieldLabel id={`${id}-label`}>{title}</FieldLabel> : null}
+          {title ? (
+            <FieldLabel id={`${id}-label`}>{text(title)}</FieldLabel>
+          ) : null}
           {description ? (
-            <FieldDescription>{description}</FieldDescription>
+            <FieldDescription>{text(description)}</FieldDescription>
           ) : null}
           <Select
             value={selected >= 0 ? String(selected) : null}
             disabled={disabled}
             invalid={invalid}
-            ariaLabel={title ?? 'Select a value'}
+            ariaLabel={text(title ?? 'Select a value')}
             options={descriptor.values.map((candidate, index) => ({
               value: String(index),
-              label: choiceLabel(candidate),
+              label: text(choiceLabel(candidate)),
             }))}
             onValueChange={(next) => {
               if (next === null) return
