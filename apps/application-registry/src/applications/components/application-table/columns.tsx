@@ -9,8 +9,9 @@ import {
 import type { ColumnDef } from '@tanstack/react-table'
 import { ExternalLink, FolderOpen, Pencil, Tag } from 'lucide-react'
 import { Link } from 'react-router'
+import { UiDateTime, UiText } from '@/locale/ui-locale'
 
-import { formatDateTime, formatLabel } from '../../../lib/format'
+import { formatLabel } from '../../../lib/format'
 import type { CompensationDisplayCurrency } from '../../model/currency'
 import { AnnualCompensation } from '../annual-compensation'
 import { ListingAvailabilityReviewDialog } from '../listing-availability-review'
@@ -96,7 +97,7 @@ export const createApplicationColumns = ({
         <TargetEditor />
       ) : (
         <Badge variant="outline" className="whitespace-normal text-center">
-          {formatLabel(row.original.targetStage)}
+          <UiText message={formatLabel(row.original.targetStage)} />
         </Badge>
       ),
   },
@@ -111,7 +112,7 @@ export const createApplicationColumns = ({
         <EmptyValue />
       ) : (
         <Badge variant="secondary">
-          {formatLabel(row.original.personalPriority)}
+          <UiText message={formatLabel(row.original.personalPriority)} />
         </Badge>
       ),
   },
@@ -164,7 +165,7 @@ export const createApplicationColumns = ({
         <FollowUpEditor />
       ) : (
         <span className="whitespace-nowrap text-xs text-muted-foreground">
-          {formatDateTime(row.original.followUpAt)}
+          <UiDateTime value={row.original.followUpAt} />
         </span>
       ),
   },
@@ -181,7 +182,7 @@ export const createApplicationColumns = ({
             : formatLabel(row.original.latestActivity.kind)}
         </p>
         <p className="mt-0.5 text-muted-foreground">
-          {formatDateTime(row.original.latestActivity?.occurredAt)}
+          <UiDateTime value={row.original.latestActivity?.occurredAt} />
         </p>
       </div>
     ),
@@ -200,7 +201,7 @@ export const createApplicationColumns = ({
     size: 170,
     cell: ({ getValue }) => (
       <span className="whitespace-nowrap text-xs text-muted-foreground">
-        {formatDateTime(getValue<string>())}
+        <UiDateTime value={getValue<string>()} />
       </span>
     ),
   },

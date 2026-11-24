@@ -1,5 +1,6 @@
 import { Skeleton } from '@cv/internal-ui'
 import { MonitorUp } from 'lucide-react'
+import { UiText } from '@/locale/ui-locale'
 
 export const CvWebPreview = ({
   loading = false,
@@ -30,10 +31,15 @@ export const CvWebPreview = ({
           <MonitorUp className="size-5" />
         </span>
         <div>
-          <p className="text-sm font-medium">Preview follows the saved draft</p>
+          <p className="text-sm font-medium">
+            <UiText message={'Preview follows the saved draft'} />
+          </p>
           <p className="mt-1 text-sm/6 text-muted-foreground">
-            Save this CV to stage its private web page, then return here to
-            inspect the exact renderer used by the published CV.
+            <UiText
+              message={
+                'Save this CV to stage its private web page, then return here to inspect the exact renderer used by the published CV.'
+              }
+            />
           </p>
         </div>
         <div className="mt-3 grid w-full gap-2" aria-hidden>

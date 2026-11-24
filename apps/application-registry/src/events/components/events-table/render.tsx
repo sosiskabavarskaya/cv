@@ -29,6 +29,7 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 import { HeaderActions } from '../../../shell/header-actions'
 import { useInfiniteScroll } from '../../../table-workspace/use-infinite-scroll'
 import {
@@ -105,6 +106,7 @@ export const EventsTable = ({
   readonly onApplyView: (state: EventsSavedViewState) => void
   readonly onLoadMore: () => void
 }) => {
+  const translate = useUiTranslation()
   const navigate = useNavigate()
   const table = useReactTable({
     data,
@@ -149,7 +151,7 @@ export const EventsTable = ({
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2">
               <LoaderCircle className="size-4 animate-spin text-muted-foreground" />
               <span className="text-sm font-medium">
-                Refreshing activities…
+                <UiText message={'Refreshing activities…'} />
               </span>
             </div>
           </div>
@@ -181,11 +183,15 @@ export const EventsTable = ({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          title="Click to sort. Shift-click to add this column to the current sort."
+                          title={translate(
+                            'Click to sort. Shift-click to add this column to the current sort.'
+                          )}
                           className="flex w-full cursor-pointer items-center gap-1.5 text-left hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
                           {flexRender(
-                            header.column.columnDef.header,
+                            typeof header.column.columnDef.header === 'string'
+                              ? translate(header.column.columnDef.header)
+                              : header.column.columnDef.header,
                             header.getContext()
                           )}
                           {sorted === 'asc' ? (
@@ -206,13 +212,16 @@ export const EventsTable = ({
                           )}
                           {sorted === false ? null : (
                             <span className="sr-only">
-                              Sort priority {sortPriority}
+                              <UiText message={'Sort priority'} />{' '}
+                              {sortPriority}
                             </span>
                           )}
                         </button>
                       ) : (
                         flexRender(
-                          header.column.columnDef.header,
+                          typeof header.column.columnDef.header === 'string'
+                            ? translate(header.column.columnDef.header)
+                            : header.column.columnDef.header,
                           header.getContext()
                         )
                       )}
@@ -274,9 +283,15 @@ export const EventsTable = ({
                       <EmptyMedia>
                         <History />
                       </EmptyMedia>
-                      <EmptyTitle>No activities found</EmptyTitle>
+                      <EmptyTitle>
+                        <UiText message={'No activities found'} />
+                      </EmptyTitle>
                       <EmptyDescription>
-                        Try removing a filter or changing the current view.
+                        <UiText
+                          message={
+                            'Try removing a filter or changing the current view.'
+                          }
+                        />
                       </EmptyDescription>
                     </EmptyHeader>
                   </Empty>
@@ -304,7 +319,7 @@ export const EventsTable = ({
         {loadingMore ? (
           <span className="inline-flex items-center gap-2">
             <LoaderCircle className="size-4 animate-spin" />
-            Loading more activities…
+            <UiText message={'Loading more activities…'} />
           </span>
         ) : hasNextPage ? (
           'Scroll to load more activities'

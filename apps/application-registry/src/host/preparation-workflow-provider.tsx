@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { UiText } from '@/locale/ui-locale'
 
 const DesktopPreparationWorkflowProvider =
   import.meta.env.MODE === 'desktop'
@@ -24,7 +25,7 @@ export const HostPreparationWorkflowProvider = ({
     <React.Suspense
       fallback={
         <main className="grid min-h-screen place-items-center bg-muted/40 p-4 text-sm text-muted-foreground">
-          Starting local preparation workflows…
+          <UiText message={'Starting local preparation workflows…'} />
         </main>
       }
     >

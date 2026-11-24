@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import * as React from 'react'
 import { useBeforeUnload, useBlocker } from 'react-router'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import { HeaderActions } from '@/shell/header-actions'
 
@@ -77,25 +78,30 @@ const ToolbarIconAction = ({
   readonly disabled: boolean
   readonly label: string
   readonly onClick: () => void
-}) => (
-  <Tooltip>
-    <TooltipTrigger
-      render={
-        <Button
-          aria-label={label}
-          disabled={disabled}
-          size="icon-sm"
-          type="button"
-          variant="ghost"
-          onClick={onClick}
-        >
-          {children}
-        </Button>
-      }
-    />
-    <TooltipContent>{label}</TooltipContent>
-  </Tooltip>
-)
+}) => {
+  const translate = useUiTranslation()
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            aria-label={translate(label)}
+            disabled={disabled}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+            onClick={onClick}
+          >
+            {children}
+          </Button>
+        }
+      />
+      <TooltipContent>
+        <UiText message={label} />
+      </TooltipContent>
+    </Tooltip>
+  )
+}
 
 const messageStatus = (
   message: DocumentAssistantMessage
@@ -145,7 +151,7 @@ const AssistantMessage = ({
       <p className="whitespace-pre-wrap">{message.content}</p>
       {status === null ? null : (
         <Badge className="mt-1.5" variant={status.variant}>
-          {status.label}
+          <UiText message={status.label} />
         </Badge>
       )}
     </li>
@@ -160,7 +166,7 @@ const AssistantAssessmentSkeleton = () => (
   >
     <div className="flex items-center gap-2 text-sm text-muted-foreground">
       <Spinner className="size-3.5" />
-      Comparing this draft with the posting…
+      <UiText message={'Comparing this draft with the posting…'} />
     </div>
     <Skeleton className="h-3 w-11/12" />
     <Skeleton className="h-3 w-full" />
@@ -183,6 +189,7 @@ const AssistantRail = ({
   readonly mode: DocumentWorkspaceMode
   readonly onModeChange: (mode: DocumentWorkspaceMode) => void
 }) => {
+  const translate = useUiTranslation()
   const canSend =
     !disabled &&
     assistant.available &&
@@ -196,7 +203,7 @@ const AssistantRail = ({
 
   return (
     <aside
-      aria-label="Document view and Codex"
+      aria-label={translate('Document view and Codex')}
       className="flex min-h-0 w-80 shrink-0 flex-col border-l border-border bg-card xl:w-96"
     >
       <div className="border-b border-border p-3">
@@ -218,7 +225,7 @@ const AssistantRail = ({
                 onClick={() => onModeChange(option.value)}
               >
                 <option.icon />
-                {option.label}
+                <UiText message={option.label} />
                 {option.value === 'changes' && changesCount > 0 ? (
                   <span className="rounded-full bg-primary/10 px-1.5 text-xs text-primary">
                     {changesCount}
@@ -232,7 +239,9 @@ const AssistantRail = ({
 
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <MessageSquareText className="size-4" />
-        <h2 className="text-sm font-medium">Codex review</h2>
+        <h2 className="text-sm font-medium">
+          <UiText message={'Codex review'} />
+        </h2>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -261,7 +270,7 @@ const AssistantRail = ({
       >
         <div className="rounded-xl border border-border bg-background p-2 shadow-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25">
           <Textarea
-            aria-label="Message Codex"
+            aria-label={translate('Message Codex')}
             className="field-sizing-content min-h-16 max-h-48 resize-none border-0 bg-transparent p-1 shadow-none focus-visible:border-transparent focus-visible:ring-0"
             disabled={disabled || !assistant.available || assistant.pending}
             placeholder={
@@ -293,7 +302,7 @@ const AssistantRail = ({
                 : 'Unavailable'}
             </span>
             <Button
-              aria-label="Send message"
+              aria-label={translate('Send message')}
               disabled={!canSend}
               size="icon-sm"
               type="submit"
@@ -350,7 +359,7 @@ const WorkspaceHeaderActions = ({
         render={
           <a href={postingHref} rel="noreferrer" target="_blank">
             <ExternalLink />
-            Open posting
+            <UiText message={'Open posting'} />
           </a>
         }
         size="sm"
@@ -380,7 +389,8 @@ const WorkspaceHeaderActions = ({
       onClick={() => void primaryAction.onAction()}
     >
       <PrimaryActionIcon action={primaryAction} />
-      {primaryAction.pending ? `${primaryAction.label}…` : primaryAction.label}
+      <UiText message={primaryAction.label} />
+      {primaryAction.pending ? '…' : null}
     </Button>
   </HeaderActions>
 )
@@ -440,7 +450,11 @@ export const DocumentWorkspace = ({
             {previewIsStale ? (
               <div className="mx-auto mb-3 flex w-full max-w-4xl items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs/5 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
                 <CircleAlert className="size-4 shrink-0" />
-                This is the last saved draft. Save to refresh the preview.
+                <UiText
+                  message={
+                    'This is the last saved draft. Save to refresh the preview.'
+                  }
+                />
               </div>
             ) : null}
             {preview}

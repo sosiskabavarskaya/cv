@@ -1,6 +1,7 @@
 import { Button, Skeleton } from '@cv/internal-ui'
 import { ArrowLeft, CircleAlert } from 'lucide-react'
 import { Link } from 'react-router'
+import { UiText } from '@/locale/ui-locale'
 
 import { HeaderActions } from '@/shell/header-actions'
 
@@ -100,7 +101,7 @@ export const DocumentWorkspaceError = ({
             variant="outline"
           >
             <ArrowLeft />
-            Return to workflow
+            <UiText message={'Return to workflow'} />
           </Button>
         </div>
       </div>

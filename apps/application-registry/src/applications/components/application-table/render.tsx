@@ -24,6 +24,7 @@ import {
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown, Inbox } from 'lucide-react'
 import * as React from 'react'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 import { HeaderActions } from '../../../shell/header-actions'
 import { useInfiniteScroll } from '../../../table-workspace/use-infinite-scroll'
 import type { CompensationDisplayCurrency } from '../../model/currency'
@@ -74,6 +75,7 @@ export const ApplicationsTable = ({
   readonly availableLabels: readonly string[]
   readonly compensationDisplayCurrency?: CompensationDisplayCurrency
 }) => {
+  const translate = useUiTranslation()
   const [editingRowId, setEditingRowId] = React.useState<string>()
   const effectiveEditingRowId = data.some(
     (application) => application.id === editingRowId
@@ -128,7 +130,7 @@ export const ApplicationsTable = ({
           <div
             className="sticky top-0 left-0 z-20 h-1 w-full overflow-hidden bg-primary/15"
             role="status"
-            aria-label="Updating applications"
+            aria-label={translate('Updating applications')}
           >
             <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
           </div>
@@ -158,11 +160,15 @@ export const ApplicationsTable = ({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          title="Click to sort. Shift-click to add this column to the current sort."
+                          title={translate(
+                            'Click to sort. Shift-click to add this column to the current sort.'
+                          )}
                           className="flex w-full cursor-pointer items-center gap-1.5 text-left hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
                           {flexRender(
-                            header.column.columnDef.header,
+                            typeof header.column.columnDef.header === 'string'
+                              ? translate(header.column.columnDef.header)
+                              : header.column.columnDef.header,
                             header.getContext()
                           )}
                           {sorted === 'asc' ? (
@@ -183,13 +189,16 @@ export const ApplicationsTable = ({
                           )}
                           {sorted === false ? null : (
                             <span className="sr-only">
-                              Sort priority {sortPriority}
+                              <UiText message={'Sort priority'} />{' '}
+                              {sortPriority}
                             </span>
                           )}
                         </button>
                       ) : (
                         flexRender(
-                          header.column.columnDef.header,
+                          typeof header.column.columnDef.header === 'string'
+                            ? translate(header.column.columnDef.header)
+                            : header.column.columnDef.header,
                           header.getContext()
                         )
                       )}
@@ -302,9 +311,15 @@ export const ApplicationsTable = ({
                       <EmptyMedia>
                         <Inbox />
                       </EmptyMedia>
-                      <EmptyTitle>No applications found</EmptyTitle>
+                      <EmptyTitle>
+                        <UiText message={'No applications found'} />
+                      </EmptyTitle>
                       <EmptyDescription>
-                        Try removing a filter or changing the search query.
+                        <UiText
+                          message={
+                            'Try removing a filter or changing the search query.'
+                          }
+                        />
                       </EmptyDescription>
                     </EmptyHeader>
                   </Empty>

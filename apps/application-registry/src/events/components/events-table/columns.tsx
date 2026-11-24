@@ -2,7 +2,7 @@ import type { RegistryActivityListItem } from '@cv/application-registry-api-cont
 import { Badge } from '@cv/internal-ui'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ExternalLink } from 'lucide-react'
-import { formatDateTime } from '../../../lib/format'
+import { UiDateTime } from '@/locale/ui-locale'
 import { EventKindBadge } from '../event-kind-badge'
 import { EventPayload } from '../event-payload'
 
@@ -13,7 +13,7 @@ export const eventColumns: ColumnDef<RegistryActivityListItem>[] = [
     size: 180,
     cell: ({ getValue }) => (
       <span className="whitespace-nowrap text-xs text-muted-foreground">
-        {formatDateTime(getValue<string>())}
+        <UiDateTime value={getValue<string>()} />
       </span>
     ),
   },

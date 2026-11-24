@@ -1,4 +1,5 @@
 import { useParams } from 'react-router'
+import { useUiTranslation } from '@/locale/ui-locale'
 import { WorkflowNotFound } from '../../workflows/not-found'
 import {
   CoverLetterWorkspacePage,
@@ -9,13 +10,16 @@ const workflowJobHref = (batchId: string, jobId: string): string =>
   `/ai-workflows/${encodeURIComponent(batchId)}/jobs/${encodeURIComponent(jobId)}`
 
 export const WorkflowArtifactPage = () => {
+  const translate = useUiTranslation()
   const { batchId = '', jobId = '', kind } = useParams()
 
   if (kind !== 'cv' && kind !== 'cover-letter') {
     return (
       <WorkflowNotFound
-        title="Document workspace unavailable"
-        description="This AI workflow does not recognize the requested artifact kind."
+        title={translate('Document workspace unavailable')}
+        description={translate(
+          'This AI workflow does not recognize the requested artifact kind.'
+        )}
       />
     )
   }

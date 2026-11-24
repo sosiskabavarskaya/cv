@@ -14,6 +14,7 @@ import {
   FormTextarea,
 } from '@cv/internal-forms'
 import { useFormContext } from 'react-hook-form'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import { formatLabel } from '../../../lib/format'
 import type {
@@ -21,14 +22,17 @@ import type {
   ApplicationDetailEditFormOutput,
 } from './schema'
 
-const optionsFrom = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: formatLabel(value) }))
+const optionsFrom = (
+  values: readonly string[],
+  translate: (message: string) => string
+) => values.map((value) => ({ value, label: translate(formatLabel(value)) }))
 
 export const ApplicationEditFields = ({
   pending,
 }: {
   readonly pending: boolean
 }) => {
+  const translate = useUiTranslation()
   const form = useFormContext<
     ApplicationDetailEditFormInput,
     undefined,
@@ -41,7 +45,9 @@ export const ApplicationEditFields = ({
         name="company"
         render={({ field }) => (
           <FormItem>
-            <FormLabel required>Company</FormLabel>
+            <FormLabel required>
+              <UiText message={'Company'} />
+            </FormLabel>
             <FormInput {...field} disabled={pending} />
             <FormMessage />
           </FormItem>
@@ -52,7 +58,9 @@ export const ApplicationEditFields = ({
         name="role"
         render={({ field }) => (
           <FormItem>
-            <FormLabel required>Role</FormLabel>
+            <FormLabel required>
+              <UiText message={'Role'} />
+            </FormLabel>
             <FormTextarea {...field} disabled={pending} className="min-h-20" />
             <FormMessage />
           </FormItem>
@@ -63,7 +71,9 @@ export const ApplicationEditFields = ({
         name="postingUrl"
         render={({ field }) => (
           <FormItem className="sm:col-span-2">
-            <FormLabel required>Canonical URL</FormLabel>
+            <FormLabel required>
+              <UiText message={'Canonical URL'} />
+            </FormLabel>
             <FormInput {...field} type="url" disabled={pending} />
             <FormMessage />
           </FormItem>
@@ -74,7 +84,9 @@ export const ApplicationEditFields = ({
         name="location"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Location</FormLabel>
+            <FormLabel>
+              <UiText message={'Location'} />
+            </FormLabel>
             <FormInput {...field} disabled={pending} />
             <FormMessage />
           </FormItem>
@@ -85,14 +97,16 @@ export const ApplicationEditFields = ({
         name="applicationStatus"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Status</FormLabel>
+            <FormLabel>
+              <UiText message={'Status'} />
+            </FormLabel>
             <FormCombobox
               value={field.value}
               onValueChange={(value) => {
                 if (value !== null) field.onChange(value)
               }}
-              options={optionsFrom(applicationStatusValues)}
-              ariaLabel="Application status"
+              options={optionsFrom(applicationStatusValues, translate)}
+              ariaLabel={translate('Application status')}
               disabled={pending}
               name={field.name}
               onBlur={field.onBlur}
@@ -107,14 +121,16 @@ export const ApplicationEditFields = ({
         name="targetStage"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Target stage</FormLabel>
+            <FormLabel>
+              <UiText message={'Target stage'} />
+            </FormLabel>
             <FormCombobox
               value={field.value}
               onValueChange={(value) => {
                 if (value !== null) field.onChange(value)
               }}
-              options={optionsFrom(targetStageValues)}
-              ariaLabel="Target stage"
+              options={optionsFrom(targetStageValues, translate)}
+              ariaLabel={translate('Target stage')}
               disabled={pending}
               name={field.name}
               onBlur={field.onBlur}
@@ -129,13 +145,15 @@ export const ApplicationEditFields = ({
         name="personalPriority"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Personal priority</FormLabel>
+            <FormLabel>
+              <UiText message={'Personal priority'} />
+            </FormLabel>
             <FormCombobox
               value={field.value}
               onValueChange={field.onChange}
-              options={optionsFrom(personalPriorityValues)}
-              ariaLabel="Personal priority"
-              placeholder="No priority"
+              options={optionsFrom(personalPriorityValues, translate)}
+              ariaLabel={translate('Personal priority')}
+              placeholder={translate('No priority')}
               clearable
               disabled={pending}
               name={field.name}
@@ -151,7 +169,9 @@ export const ApplicationEditFields = ({
         name="followUpAt"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Follow up</FormLabel>
+            <FormLabel>
+              <UiText message={'Follow up'} />
+            </FormLabel>
             <FormDateTimeInput
               value={field.value ?? undefined}
               onChange={(value) => field.onChange(value ?? null)}

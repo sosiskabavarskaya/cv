@@ -50,6 +50,7 @@ import {
 } from 'lucide-react'
 import * as React from 'react'
 import { Link } from 'react-router'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import {
   WorkflowDocumentBadges,
@@ -116,7 +117,8 @@ const JobRow = ({
           {job.url}
         </span>
         <span className="font-mono text-[11px] text-muted-foreground">
-          Job {job.position + 1} · {shortWorkflowId(job.jobId)}
+          <UiText message={'Job'} /> {job.position + 1} ·{' '}
+          {shortWorkflowId(job.jobId)}
         </span>
         <span>
           <WorkflowDocumentBadges kinds={job.kinds} />
@@ -156,7 +158,11 @@ const JobRow = ({
           }
         >
           <ExternalLink />
-          {job.status === 'needs_review' ? 'Review' : 'Details'}
+          {job.status === 'needs_review' ? (
+            <UiText message={'Review'} />
+          ) : (
+            <UiText message={'Details'} />
+          )}
         </Button>
         {!canCancel(job) ? null : (
           <Button
@@ -203,6 +209,7 @@ export const WorkflowBatchScreen = ({
   onCancelAll,
   onCancelJob,
 }: WorkflowBatchScreenProps) => {
+  const translate = useUiTranslation()
   const [filter, setFilter] = React.useState<JobFilter>('all')
   const [query, setQuery] = React.useState('')
   const normalizedQuery = query.trim().toLocaleLowerCase()
@@ -222,14 +229,19 @@ export const WorkflowBatchScreen = ({
         backTo="/ai-workflows"
         backLabel="All AI workflows"
         title={`Batch ${shortWorkflowId(batch.batchId)}`}
-        description="Monitor every target independently. A slow or failed job does not block the rest of this batch."
+        description={translate(
+          'Monitor every target independently. A slow or failed job does not block the rest of this batch.'
+        )}
         metadata={
           <>
             <WorkflowStatusBadge status={batch.status} />
             <WorkflowDocumentBadges kinds={batch.kinds} />
-            <Badge variant="outline">Locale {batch.locale}</Badge>
+            <Badge variant="outline">
+              <UiText message={'Locale'} /> {batch.locale}
+            </Badge>
             <span className="text-xs text-muted-foreground">
-              Started {formatWorkflowTime(batch.createdAt)}
+              <UiText message={'Started'} />{' '}
+              {formatWorkflowTime(batch.createdAt)}
             </span>
           </>
         }
@@ -240,13 +252,15 @@ export const WorkflowBatchScreen = ({
                 render={
                   <Button variant="destructive">
                     <Ban />
-                    Cancel active jobs
+                    <UiText message={'Cancel active jobs'} />
                   </Button>
                 }
               />
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Cancel active jobs?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    <UiText message={'Cancel active jobs?'} />
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
                     This requests cancellation for {cancellableJobs.length} job
                     {cancellableJobs.length === 1 ? '' : 's'}. Saved candidate
@@ -254,9 +268,11 @@ export const WorkflowBatchScreen = ({
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Keep running</AlertDialogCancel>
+                  <AlertDialogCancel>
+                    <UiText message={'Keep running'} />
+                  </AlertDialogCancel>
                   <AlertDialogAction onClick={onCancelAll}>
-                    Cancel jobs
+                    <UiText message={'Cancel jobs'} />
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -269,7 +285,9 @@ export const WorkflowBatchScreen = ({
         <CardContent className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="grid gap-2">
             <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="font-medium">Batch progress</span>
+              <span className="font-medium">
+                <UiText message={'Batch progress'} />
+              </span>
               <span className="tabular-nums text-muted-foreground">
                 {percent}% terminal
               </span>
@@ -313,7 +331,9 @@ export const WorkflowBatchScreen = ({
       {cancelError === null ? null : (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Cancellation failed</AlertTitle>
+          <AlertTitle>
+            <UiText message={'Cancellation failed'} />
+          </AlertTitle>
           <AlertDescription>{cancelError}</AlertDescription>
         </Alert>
       )}
@@ -321,7 +341,9 @@ export const WorkflowBatchScreen = ({
       <Card>
         <CardHeader className="gap-4">
           <div>
-            <CardTitle>Jobs</CardTitle>
+            <CardTitle>
+              <UiText message={'Jobs'} />
+            </CardTitle>
             <CardDescription>
               {batch.targetCount} target
               {batch.targetCount === 1 ? '' : 's'} ·{' '}
@@ -339,22 +361,32 @@ export const WorkflowBatchScreen = ({
               onValueChange={(value) => setFilter(value as JobFilter)}
             >
               <TabsList
-                aria-label="Filter jobs"
+                aria-label={translate('Filter jobs')}
                 className="max-w-full overflow-x-auto"
               >
-                <TabsTrigger value="all">All</TabsTrigger>
-                <TabsTrigger value="active">Active</TabsTrigger>
-                <TabsTrigger value="review">Review</TabsTrigger>
-                <TabsTrigger value="failed">Failed</TabsTrigger>
-                <TabsTrigger value="finished">Finished</TabsTrigger>
+                <TabsTrigger value="all">
+                  <UiText message={'All'} />
+                </TabsTrigger>
+                <TabsTrigger value="active">
+                  <UiText message={'Active'} />
+                </TabsTrigger>
+                <TabsTrigger value="review">
+                  <UiText message={'Review'} />
+                </TabsTrigger>
+                <TabsTrigger value="failed">
+                  <UiText message={'Failed'} />
+                </TabsTrigger>
+                <TabsTrigger value="finished">
+                  <UiText message={'Finished'} />
+                </TabsTrigger>
               </TabsList>
             </Tabs>
             <div className="relative w-full lg:w-72">
               <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
               <Input
-                aria-label="Search workflow jobs"
+                aria-label={translate('Search workflow jobs')}
                 className="w-full pl-9"
-                placeholder="Search URL or job ID"
+                placeholder={translate('Search URL or job ID')}
                 value={query}
                 onChange={(event) => setQuery(event.currentTarget.value)}
               />
@@ -369,9 +401,15 @@ export const WorkflowBatchScreen = ({
                   <EmptyMedia>
                     <ListFilter />
                   </EmptyMedia>
-                  <EmptyTitle>No matching jobs</EmptyTitle>
+                  <EmptyTitle>
+                    <UiText message={'No matching jobs'} />
+                  </EmptyTitle>
                   <EmptyDescription>
-                    Change the status filter or clear the search query.
+                    <UiText
+                      message={
+                        'Change the status filter or clear the search query.'
+                      }
+                    />
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
@@ -381,11 +419,21 @@ export const WorkflowBatchScreen = ({
               <Table className="min-w-[64rem]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Job URL</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Current step</TableHead>
-                    <TableHead>Recorded</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>
+                      <UiText message={'Job URL'} />
+                    </TableHead>
+                    <TableHead>
+                      <UiText message={'Status'} />
+                    </TableHead>
+                    <TableHead>
+                      <UiText message={'Current step'} />
+                    </TableHead>
+                    <TableHead>
+                      <UiText message={'Recorded'} />
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <UiText message={'Actions'} />
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

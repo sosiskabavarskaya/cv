@@ -90,6 +90,7 @@ const json = <S extends Schema.Top>(schema: S, label: string) =>
 
 export const publishFactsBundle = Effect.fn('FactsToolchain.publish')(
   function* (options: {
+    readonly expectedCurrentReleaseId?: string | null
     readonly bundle: FactsReleaseBundleV1
     readonly bytes: Uint8Array
     readonly registryUrl: URL
@@ -135,7 +136,10 @@ export const publishFactsBundle = Effect.fn('FactsToolchain.publish')(
           )(currentResponse)
 
     const activationRequest = ActivateFactsReleaseRequestSchema.make({
-      expectedCurrentReleaseId: current?.releaseId ?? null,
+      expectedCurrentReleaseId:
+        options.expectedCurrentReleaseId === undefined
+          ? (current?.releaseId ?? null)
+          : options.expectedCurrentReleaseId,
       releaseId: bundle.releaseId,
     })
     const activated = yield* request(

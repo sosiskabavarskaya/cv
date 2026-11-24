@@ -1,5 +1,6 @@
 import { Badge } from '@cv/internal-ui'
 import { Check, FileDiff } from 'lucide-react'
+import { UiText } from '@/locale/ui-locale'
 
 import { formatDocumentPath } from './document-utils'
 import type { DocumentChange, DocumentValidationIssue } from './types'
@@ -46,9 +47,11 @@ export const DocumentChangesView = ({
 }) => (
   <div className="mx-auto w-full max-w-4xl bg-card px-6 py-8 shadow-sm ring-1 ring-border sm:px-8">
     <div>
-      <h2 className="text-lg/7 font-semibold">Draft changes</h2>
+      <h2 className="text-lg/7 font-semibold">
+        <UiText message={'Draft changes'} />
+      </h2>
       <p className="mt-1 text-sm/6 text-muted-foreground">
-        A field-level summary against the saved document.
+        <UiText message={'A field-level summary against the saved document.'} />
       </p>
     </div>
 
@@ -58,7 +61,7 @@ export const DocumentChangesView = ({
           className="text-xs/5 font-semibold tracking-[0.14em] uppercase"
           id="validation-heading"
         >
-          Needs attention
+          <UiText message={'Needs attention'} />
         </h3>
         <ul className="mt-2 divide-y divide-border border-y border-border">
           {validationIssues.map((issue) => (
@@ -86,7 +89,7 @@ export const DocumentChangesView = ({
       {changes.length === 0 ? (
         <div className="mt-3 flex items-center gap-3 border-y border-border py-5 text-sm/6 text-muted-foreground">
           <Check className="size-4" />
-          The document matches the saved revision.
+          <UiText message={'The document matches the saved revision.'} />
         </div>
       ) : (
         <ol className="mt-2 divide-y divide-border border-y border-border">
@@ -110,7 +113,7 @@ export const DocumentChangesView = ({
                 {change.kind === 'added' ? null : (
                   <div className="min-w-0">
                     <dt className="font-medium text-muted-foreground">
-                      Before
+                      <UiText message={'Before'} />
                     </dt>
                     <dd className="mt-0.5 line-clamp-3 whitespace-pre-wrap">
                       {displayValue(change.before)}
@@ -119,7 +122,9 @@ export const DocumentChangesView = ({
                 )}
                 {change.kind === 'removed' ? null : (
                   <div className="min-w-0">
-                    <dt className="font-medium text-muted-foreground">After</dt>
+                    <dt className="font-medium text-muted-foreground">
+                      <UiText message={'After'} />
+                    </dt>
                     <dd className="mt-0.5 line-clamp-3 whitespace-pre-wrap">
                       {displayValue(change.after)}
                     </dd>

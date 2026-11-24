@@ -20,6 +20,7 @@ import { applicationAtom } from '@/applications/data'
 import { activeFactsReleaseAtom } from '@/facts/data'
 import { isDesktopHost } from '@/host/desktop'
 import { asyncResultErrorMessage } from '@/lib/async-result'
+import { UiText } from '@/locale/ui-locale'
 import {
   batchPreparationCommandGateAtom,
   batchPreparationFormAtom,
@@ -75,7 +76,11 @@ const CvGuidanceController = ({
         <Alert variant={failed ? 'destructive' : 'default'}>
           {failed ? <CircleAlert /> : <Spinner aria-hidden />}
           <AlertTitle>
-            {failed ? 'CV guidance unavailable' : 'Loading CV guidance'}
+            {failed ? (
+              <UiText message={'CV guidance unavailable'} />
+            ) : (
+              'Loading CV guidance'
+            )}
           </AlertTitle>
           <AlertDescription>{message}</AlertDescription>
         </Alert>
@@ -374,12 +379,14 @@ const ExistingApplicationTarget = ({
         {error === null ? (
           <span className="flex items-center gap-2">
             <Spinner aria-hidden />
-            Loading existing application…
+            <UiText message={'Loading existing application…'} />
           </span>
         ) : (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertTitle>Application unavailable</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Application unavailable'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -455,12 +462,14 @@ export const NewWorkflowPage = () => {
         {error === null ? (
           <span className="flex items-center gap-2">
             <Spinner aria-hidden />
-            Loading published facts locales…
+            <UiText message={'Loading published facts locales…'} />
           </span>
         ) : (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertTitle>Facts locales unavailable</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Facts locales unavailable'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}

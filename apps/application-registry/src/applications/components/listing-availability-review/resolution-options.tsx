@@ -1,5 +1,6 @@
 import { Button } from '@cv/internal-ui'
 import { Archive, CheckCircle2, RotateCcw } from 'lucide-react'
+import { UiText } from '@/locale/ui-locale'
 
 import { formatLabel } from '../../../lib/format'
 import type { ListingResolution } from './use-review'
@@ -31,11 +32,14 @@ export const ListingResolutionOptions = ({
         ) : (
           <CheckCircle2 />
         )}
-        Mark open
+        <UiText message={'Mark open'} />
       </span>
       <span className="text-xs/5 font-normal text-muted-foreground">
-        Clears the suspected closure and resumes the normal check schedule. The
-        application stage stays unchanged.
+        <UiText
+          message={
+            'Clears the suspected closure and resumes the normal check schedule. The application stage stays unchanged.'
+          }
+        />
       </span>
     </Button>
     <Button

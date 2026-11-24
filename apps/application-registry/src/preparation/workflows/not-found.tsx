@@ -9,6 +9,7 @@ import {
 } from '@cv/internal-ui'
 import { GitBranch } from 'lucide-react'
 import { Link } from 'react-router'
+import { UiText } from '@/locale/ui-locale'
 
 import { WorkflowPage } from './components'
 
@@ -29,7 +30,9 @@ export const WorkflowNotFound = ({
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button render={<Link to="/ai-workflows" />}>All AI workflows</Button>
+        <Button render={<Link to="/ai-workflows" />}>
+          <UiText message={'All AI workflows'} />
+        </Button>
       </EmptyContent>
     </Empty>
   </WorkflowPage>

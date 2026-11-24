@@ -1,5 +1,6 @@
 import * as React from 'react'
 import type { UIMatch } from 'react-router'
+import { useUiTranslation } from '@/locale/ui-locale'
 
 export type RegistryBreadcrumb = {
   readonly key: string
@@ -32,8 +33,11 @@ export const registryDocumentTitle = (title: string): string =>
     : `${title} — Application Registry`
 
 export const useRegistryDocumentTitle = (title: string | null) => {
+  const translate = useUiTranslation()
   React.useEffect(() => {
     if (title === null) return
-    document.title = registryDocumentTitle(title)
-  }, [title])
+    const app = translate('Application Registry')
+    document.title =
+      title === 'Applications' ? app : `${translate(title)} — ${app}`
+  }, [title, translate])
 }

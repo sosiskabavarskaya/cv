@@ -1,6 +1,7 @@
 import { Alert, AlertDescription, AlertTitle, Button } from '@cv/internal-ui'
 import { Laptop, Sparkles } from 'lucide-react'
 import { Link } from 'react-router'
+import { UiText } from '@/locale/ui-locale'
 
 import { WorkflowPage, WorkflowPageHeader } from './components'
 
@@ -12,12 +13,16 @@ export const WorkflowDesktopUnavailable = () => (
     />
     <Alert>
       <Sparkles />
-      <AlertTitle>Open this workflow in the desktop app</AlertTitle>
+      <AlertTitle>
+        <UiText message={'Open this workflow in the desktop app'} />
+      </AlertTitle>
       <AlertDescription className="grid gap-4">
         <span>
-          AI execution is intentionally excluded from the hosted registry.
-          Existing applications and manually editable documents remain available
-          there.
+          <UiText
+            message={
+              'AI execution is intentionally excluded from the hosted registry. Existing applications and manually editable documents remain available there.'
+            }
+          />
         </span>
         <Button
           className="w-fit"
@@ -25,7 +30,7 @@ export const WorkflowDesktopUnavailable = () => (
           render={<Link to="/applications" />}
         >
           <Laptop />
-          Return to applications
+          <UiText message={'Return to applications'} />
         </Button>
       </AlertDescription>
     </Alert>

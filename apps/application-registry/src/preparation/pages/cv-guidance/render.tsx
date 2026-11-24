@@ -16,8 +16,8 @@ import { useAtom, useAtomValue } from '@effect/atom-react'
 import * as AsyncResult from 'effect/unstable/reactivity/AsyncResult'
 import { Check, CircleAlert, PencilLine, RotateCcw, X } from 'lucide-react'
 import * as React from 'react'
-
 import { asyncResultErrorMessage } from '@/lib/async-result'
+import { UiText } from '@/locale/ui-locale'
 import {
   type ActiveCvGenerationGuidance,
   activeCvGenerationGuidanceAtom,
@@ -67,24 +67,24 @@ export const LoadedCvGuidancePage = ({
         {editing ? (
           <>
             <Button variant="outline" onClick={() => setDraft(null)}>
-              <X /> Cancel
+              <X /> <UiText message={'Cancel'} />
             </Button>
             <Button
               disabled={!draftChanged || !draftValid}
               onClick={applyDraft}
             >
-              <Check /> Apply override
+              <Check /> <UiText message={'Apply override'} />
             </Button>
           </>
         ) : (
           <>
             {override === null ? null : (
               <Button variant="outline" onClick={() => setOverride(null)}>
-                <RotateCcw /> Restore release default
+                <RotateCcw /> <UiText message={'Restore release default'} />
               </Button>
             )}
             <Button onClick={() => setDraft(effective)}>
-              <PencilLine /> Edit guidance
+              <PencilLine /> <UiText message={'Edit guidance'} />
             </Button>
           </>
         )}
@@ -94,11 +94,15 @@ export const LoadedCvGuidancePage = ({
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="grid max-w-3xl gap-1.5">
-              <CardTitle>CV writing guidance</CardTitle>
+              <CardTitle>
+                <UiText message={'CV writing guidance'} />
+              </CardTitle>
               <CardDescription>
-                Review the instructions used to generate CV content from your
-                facts and a job posting. An override applies to new CV workflows
-                in this client.
+                <UiText
+                  message={
+                    'Review the instructions used to generate CV content from your facts and a job posting. An override applies to new CV workflows in this client.'
+                  }
+                />
               </CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -106,7 +110,7 @@ export const LoadedCvGuidancePage = ({
                 {override === null ? 'Release default' : 'Client override'}
               </Badge>
               <Badge variant="outline">
-                Facts release {loaded.factsReleaseId}
+                <UiText message={'Facts release'} /> {loaded.factsReleaseId}
               </Badge>
             </div>
           </div>
@@ -114,9 +118,11 @@ export const LoadedCvGuidancePage = ({
         <CardContent className="grid gap-6">
           {editing && !draftValid ? (
             <p className="text-sm text-destructive" role="alert">
-              Complete the guidance name, overall instruction, rules, and every
-              field instruction. Keep at least one allowed source selected and
-              use whole-number word limits from 1 to 1,000.
+              <UiText
+                message={
+                  'Complete the guidance name, overall instruction, rules, and every field instruction. Keep at least one allowed source selected and use whole-number word limits from 1 to 1,000.'
+                }
+              />
             </p>
           ) : null}
           <CvGenerationGuidanceEditor
@@ -153,21 +159,28 @@ export const CvGuidancePage = () => {
     <PageCard>
       <Card>
         <CardHeader>
-          <CardTitle>CV writing guidance</CardTitle>
+          <CardTitle>
+            <UiText message={'CV writing guidance'} />
+          </CardTitle>
           <CardDescription>
-            Instructions used to generate CV content from your facts and a job
-            posting.
+            <UiText
+              message={
+                'Instructions used to generate CV content from your facts and a job posting.'
+              }
+            />
           </CardDescription>
         </CardHeader>
         <CardContent>
           {error === null ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Spinner aria-hidden /> Loading guidance…
+              <Spinner aria-hidden /> <UiText message={'Loading guidance…'} />
             </div>
           ) : (
             <Alert variant="destructive">
               <CircleAlert />
-              <AlertTitle>CV guidance unavailable</AlertTitle>
+              <AlertTitle>
+                <UiText message={'CV guidance unavailable'} />
+              </AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}

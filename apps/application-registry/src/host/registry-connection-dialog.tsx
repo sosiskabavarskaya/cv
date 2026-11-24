@@ -20,6 +20,7 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import * as React from 'react'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import {
   type RegistryConnectionConfiguration,
@@ -72,6 +73,7 @@ export const RegistryConnectionControl = ({
 }: {
   readonly reload?: () => void
 } = {}) => {
+  const translate = useUiTranslation()
   const [connection] = React.useState(registryConnection)
   const requestId = React.useRef(0)
   const [open, setOpen] = React.useState(false)
@@ -121,7 +123,7 @@ export const RegistryConnectionControl = ({
       <DialogTrigger
         render={
           <button
-            aria-label="Open Registry connection settings"
+            aria-label={translate('Open Registry connection settings')}
             className="group flex h-14 w-full items-center gap-3 rounded-md px-2 text-left outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring/30"
             type="button"
           >
@@ -130,7 +132,7 @@ export const RegistryConnectionControl = ({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">
-                Registry
+                <UiText message={'Registry'} />
               </span>
               <span
                 className="block truncate text-xs text-muted-foreground"
@@ -145,9 +147,15 @@ export const RegistryConnectionControl = ({
       />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Registry connection</DialogTitle>
+          <DialogTitle>
+            <UiText message={'Registry connection'} />
+          </DialogTitle>
           <DialogDescription>
-            Choose the Registry API used for authenticated application data.
+            <UiText
+              message={
+                'Choose the Registry API used for authenticated application data.'
+              }
+            />
             {connection.kind === 'desktop'
               ? ' Stored tokens remain inside the desktop main process.'
               : ' Browser overrides are saved in this browser.'}
@@ -157,13 +165,15 @@ export const RegistryConnectionControl = ({
         {loading && configuration === null ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" />
-            Loading Registry settings…
+            <UiText message={'Loading Registry settings…'} />
           </p>
         ) : error !== null ? (
           <div className="grid gap-4">
             <Alert variant="destructive">
               <CircleAlert />
-              <AlertTitle>Could not load Registry settings</AlertTitle>
+              <AlertTitle>
+                <UiText message={'Could not load Registry settings'} />
+              </AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
             <DialogFooter>
@@ -180,7 +190,7 @@ export const RegistryConnectionControl = ({
                 type="button"
                 variant="outline"
               >
-                Retry
+                <UiText message={'Retry'} />
               </Button>
             </DialogFooter>
           </div>
@@ -188,21 +198,26 @@ export const RegistryConnectionControl = ({
           <div className="grid gap-4">
             <div className="grid gap-1 rounded-md border border-border bg-muted/30 p-3">
               <span className="text-xs font-medium text-muted-foreground">
-                Registry API base URL
+                <UiText message={'Registry API base URL'} />
               </span>
               <span className="break-all text-sm">{configuration.origin}</span>
             </div>
             <Alert>
               <LockKeyhole />
-              <AlertTitle>Managed by the environment</AlertTitle>
+              <AlertTitle>
+                <UiText message={'Managed by the environment'} />
+              </AlertTitle>
               <AlertDescription>
-                REGISTRY_API_URL and REGISTRY_API_TOKEN own this connection.
-                Update both variables and restart the desktop app to change it.
+                <UiText
+                  message={
+                    'REGISTRY_API_URL and REGISTRY_API_TOKEN own this connection. Update both variables and restart the desktop app to change it.'
+                  }
+                />
               </AlertDescription>
             </Alert>
             <DialogFooter>
               <Button onClick={() => setOpen(false)} type="button">
-                Close
+                <UiText message={'Close'} />
               </Button>
             </DialogFooter>
           </div>
@@ -210,11 +225,15 @@ export const RegistryConnectionControl = ({
           <div className="grid gap-4">
             <Alert>
               <TriangleAlert />
-              <AlertTitle>Changing connections reloads the app</AlertTitle>
+              <AlertTitle>
+                <UiText message={'Changing connections reloads the app'} />
+              </AlertTitle>
               <AlertDescription>
-                A reload prevents cached data from the previous Registry being
-                mixed with the new connection. In-progress local workflows will
-                be reset.
+                <UiText
+                  message={
+                    'A reload prevents cached data from the previous Registry being mixed with the new connection. In-progress local workflows will be reset.'
+                  }
+                />
               </AlertDescription>
             </Alert>
             <RegistryConnectionForm
@@ -227,7 +246,7 @@ export const RegistryConnectionControl = ({
                 setOpen(false)
                 reload()
               }}
-              submitLabel="Test and save"
+              submitLabel={translate('Test and save')}
             />
           </div>
         )}

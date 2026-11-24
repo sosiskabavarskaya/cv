@@ -11,6 +11,7 @@ import {
 } from '@cv/internal-ui'
 import { CircleAlert, Database, LoaderCircle } from 'lucide-react'
 import * as React from 'react'
+import { UiLanguageSelect, UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import {
   type RegistryConnection,
@@ -40,6 +41,7 @@ const repairConfiguration: RegistryConnectionConfiguration = {
 }
 
 export const HostBootstrap = ({ children }: React.PropsWithChildren) => {
+  const translate = useUiTranslation()
   const [connection] = React.useState<RegistryConnection>(registryConnection)
   const [state, setState] = React.useState<BootstrapState>({
     kind: 'checking',
@@ -91,12 +93,19 @@ export const HostBootstrap = ({ children }: React.PropsWithChildren) => {
     <main className="grid min-h-screen place-items-center bg-muted/40 p-4">
       <Card className="w-full max-w-lg">
         <CardHeader>
+          <div className="flex justify-end">
+            <UiLanguageSelect />
+          </div>
           <CardTitle className="flex items-center gap-2">
             <Database className="size-4" />
-            Connect the Registry
+            <UiText message={'Connect the Registry'} />
           </CardTitle>
           <CardDescription>
-            Enter the deployed Registry API address and its bearer token.
+            <UiText
+              message={
+                'Enter the deployed Registry API address and its bearer token.'
+              }
+            />
             {connection.kind === 'desktop'
               ? ' The token is saved with operating-system credential encryption.'
               : ' The token is saved only in this browser.'}
@@ -106,13 +115,15 @@ export const HostBootstrap = ({ children }: React.PropsWithChildren) => {
           {state.kind === 'checking' ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <LoaderCircle className="size-4 animate-spin" />
-              Loading local configuration…
+              <UiText message={'Loading local configuration…'} />
             </p>
           ) : state.kind === 'check-failed' ? (
             <div className="grid gap-4">
               <Alert variant="destructive">
                 <CircleAlert />
-                <AlertTitle>Could not load Registry settings</AlertTitle>
+                <AlertTitle>
+                  <UiText message={'Could not load Registry settings'} />
+                </AlertTitle>
                 <AlertDescription>{state.error}</AlertDescription>
               </Alert>
               <Button
@@ -122,7 +133,7 @@ export const HostBootstrap = ({ children }: React.PropsWithChildren) => {
                 }}
                 type="button"
               >
-                Retry
+                <UiText message={'Retry'} />
               </Button>
             </div>
           ) : (
@@ -130,7 +141,9 @@ export const HostBootstrap = ({ children }: React.PropsWithChildren) => {
               {state.warning === undefined ? null : (
                 <Alert variant="destructive">
                   <CircleAlert />
-                  <AlertTitle>Replace invalid Registry settings</AlertTitle>
+                  <AlertTitle>
+                    <UiText message={'Replace invalid Registry settings'} />
+                  </AlertTitle>
                   <AlertDescription>{state.warning}</AlertDescription>
                 </Alert>
               )}
@@ -139,7 +152,7 @@ export const HostBootstrap = ({ children }: React.PropsWithChildren) => {
                 connection={connection}
                 configuration={state.configuration}
                 onConfigured={() => setState({ kind: 'ready' })}
-                submitLabel="Test, save, and open Registry"
+                submitLabel={translate('Test, save, and open Registry')}
               />
             </div>
           )}

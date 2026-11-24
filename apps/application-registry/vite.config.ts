@@ -24,7 +24,7 @@ const contentSecurityPolicyPlugin = (policy: string): Plugin => ({
   },
 })
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const environment = loadEnv(mode, process.cwd(), 'VITE_')
   const cvWebOrigin = normalizeCvWebOrigin(
     environment.VITE_CV_WEB_ORIGIN?.trim() || defaultCvWebOrigin,
@@ -35,6 +35,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: mode === 'desktop' ? './' : '/',
+    define: {
+      'import.meta.env.CV_LOCAL_FACTS_EDITOR': JSON.stringify(
+        command === 'serve' &&
+          mode === 'development' &&
+          process.env.CV_LOCAL_FACTS_EDITOR === '1'
+      ),
+    },
     envPrefix: ['VITE_CV_WEB_ORIGIN', 'VITE_REGISTRY_API_URL'],
     root: 'apps/application-registry',
     plugins: [

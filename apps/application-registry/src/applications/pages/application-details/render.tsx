@@ -11,6 +11,7 @@ import { ArrowLeft, FileText, WandSparkles } from 'lucide-react'
 import * as React from 'react'
 import { Link, useParams } from 'react-router'
 import { asyncResultErrorMessage } from '@/lib/async-result'
+import { UiText } from '@/locale/ui-locale'
 import { HeaderActions } from '../../../shell/header-actions'
 import { ApplicationArtifactsCard } from '../../components/application-artifacts'
 import { ApplicationEditDialog } from '../../components/application-editor'
@@ -83,7 +84,7 @@ export const ApplicationDetailsPage = () => {
             className={cn(buttonVariants())}
           >
             <WandSparkles />
-            Start AI workflow
+            <UiText message={'Start AI workflow'} />
           </Link>
           <ApplicationEditDialog application={application} />
         </HeaderActions>
@@ -94,12 +95,14 @@ export const ApplicationDetailsPage = () => {
           className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
         >
           <ArrowLeft />
-          Back to applications
+          <UiText message={'Back to applications'} />
         </Link>
         {error !== undefined ? (
           <Alert variant="destructive" className="mt-4">
             <FileText />
-            <AlertTitle>Could not load this application</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Could not load this application'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : application === undefined ? (

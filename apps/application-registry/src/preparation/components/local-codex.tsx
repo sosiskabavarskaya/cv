@@ -11,8 +11,8 @@ import {
 } from '@cv/internal-ui'
 import { CircleAlert, Laptop, LoaderCircle, Sparkles } from 'lucide-react'
 import * as React from 'react'
-
 import { desktopBridge } from '@/host/desktop'
+import { UiText } from '@/locale/ui-locale'
 
 export type LocalCodexProps = {
   readonly variant?: 'card' | 'compact'
@@ -63,7 +63,9 @@ export const LocalCodex = ({ variant = 'card' }: LocalCodexProps) => {
     return (
       <Alert>
         <Sparkles />
-        <AlertTitle>Desktop workflow</AlertTitle>
+        <AlertTitle>
+          <UiText message={'Desktop workflow'} />
+        </AlertTitle>
         <AlertDescription>
           {variant === 'compact'
             ? 'Open the local desktop app to run AI preparation.'
@@ -81,13 +83,13 @@ export const LocalCodex = ({ variant = 'card' }: LocalCodexProps) => {
     state.kind === 'checking' ? (
       <span className="flex items-center gap-2">
         <LoaderCircle className="size-4 animate-spin" />
-        Checking the packaged Codex runtime…
+        <UiText message={'Checking the packaged Codex runtime…'} />
       </span>
     ) : state.kind === 'unavailable' ? (
       <span className="grid gap-3">
         <span>{state.error}</span>
         <Button className="w-fit" onClick={retry} size="sm" type="button">
-          Retry Codex check
+          <UiText message={'Retry Codex check'} />
         </Button>
       </span>
     ) : (
@@ -115,11 +117,14 @@ export const LocalCodex = ({ variant = 'card' }: LocalCodexProps) => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Laptop className="size-4" />
-          Local Codex
+          <UiText message={'Local Codex'} />
         </CardTitle>
         <CardDescription>
-          Uses the Codex runtime packaged with this app and the ChatGPT sign-in
-          already stored for this Windows account.
+          <UiText
+            message={
+              'Uses the Codex runtime packaged with this app and the ChatGPT sign-in already stored for this Windows account.'
+            }
+          />
         </CardDescription>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
