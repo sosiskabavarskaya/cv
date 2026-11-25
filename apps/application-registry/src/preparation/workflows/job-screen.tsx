@@ -311,7 +311,21 @@ export const WorkflowJobScreen = ({
           job.status !== 'mixed' ? null : (
             <Button variant="outline" disabled={retrying} onClick={onRetry}>
               <RotateCcw />
-              {retrying ? 'Starting…' : 'Run again'}
+              <UiText
+                message={
+                  retrying
+                    ? 'Starting…'
+                    : job.kinds.includes('cover_letter') &&
+                        (job.kinds.length === 1 ||
+                          artifacts.some(
+                            ({ artifact }) =>
+                              artifact.kind === 'cv' &&
+                              artifact.status === 'approved'
+                          ))
+                      ? 'Retry cover letter'
+                      : 'Run again'
+                }
+              />
             </Button>
           )}
         </>

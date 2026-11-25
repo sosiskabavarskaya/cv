@@ -20,6 +20,7 @@ import {
   canonicalPreparationUrl,
   PreparationBatchTargetsSchema,
   PreparationJobInputSchema,
+  type PreparationSharedResult,
   PreparationWorkflowError,
   type PreparationWorkflowPayload,
   PrepareApplicationWorkflow,
@@ -58,13 +59,15 @@ export type PreparedJobStart = {
   readonly payload: PreparationWorkflowPayload
   readonly result: CreateAiWorkflowJobResult
   readonly retryOfJobId: string | null
+  readonly sharedResult: PreparationSharedResult | null
 }
 
 const prepareJob = Effect.fn('PreparationWorkflow.prepareJob')(function* (
   input: CreateAiWorkflowJobInput,
   batchId: string,
   batchPosition: number,
-  retryOfJobId: string | null
+  retryOfJobId: string | null,
+  sharedResult: PreparationSharedResult | null = null
 ) {
   const jobId = yield* randomId
   const decodedTarget = yield* AiWorkflowTargetSchema.makeEffect({
@@ -84,6 +87,7 @@ const prepareJob = Effect.fn('PreparationWorkflow.prepareJob')(function* (
     payload,
     result: { batchId, jobId },
     retryOfJobId,
+    sharedResult,
   } satisfies PreparedJobStart
 })
 
@@ -97,12 +101,21 @@ export const startReservedJobs = Effect.fn(
     Effect.gen(function* () {
       const attempted = yield* Ref.make<ReadonlySet<string>>(new Set())
       yield* progress.reserve(
-        prepared.map(({ batchId, batchPosition, payload, retryOfJobId }) => ({
-          batchId,
-          batchPosition,
-          input: payload,
-          retryOfJobId,
-        }))
+        prepared.map(
+          ({
+            batchId,
+            batchPosition,
+            payload,
+            retryOfJobId,
+            sharedResult,
+          }) => ({
+            batchId,
+            batchPosition,
+            input: payload,
+            retryOfJobId,
+            sharedResult,
+          })
+        )
       )
       return attempted
     }),
@@ -239,7 +252,29 @@ export const retryAiWorkflowJob = Effect.fn('PreparationWorkflow.retryJob')(
 
     const batchId = yield* randomId
     const { jobId: _previousJobId, ...input } = previous.input
-    const prepared = yield* prepareJob(input, batchId, 0, jobId)
+    const coverLetter = input.artifacts.coverLetter
+    const cv = previous.artifacts.cv
+    const approvedCvRevisionId =
+      cv?.status === 'approved' ? cv.candidate?.result.revision.id : undefined
+    const sharedResult = previous.sharedResult
+    const target = sharedResult?.target ?? input.target
+    const artifacts =
+      approvedCvRevisionId !== undefined && coverLetter !== null
+        ? { cv: null, coverLetter }
+        : input.artifacts
+    const prepared = yield* prepareJob(
+      { ...input, target, artifacts },
+      batchId,
+      0,
+      jobId,
+      sharedResult === null
+        ? null
+        : {
+            ...sharedResult,
+            referenceCvRevisionId:
+              approvedCvRevisionId ?? sharedResult.referenceCvRevisionId,
+          }
+    )
     const results = yield* startReservedJobs([prepared])
     const result = results[0]
     if (result === undefined) {

@@ -399,6 +399,7 @@ export const failedWorkflowSteps = runningWorkflowSteps.map((item) => {
 
 export const validWorkflowForm = {
   includeCoverLetter: true,
+  includeCv: true,
   locale: 'en',
   postingUrls: [
     'https://careers.northstar.example/jobs/staff-platform-engineer',

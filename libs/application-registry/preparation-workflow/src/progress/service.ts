@@ -7,6 +7,7 @@ import type {
   DocumentKind,
   PreparationArtifactState,
   PreparationJobState,
+  PreparationSharedResult,
   SavedCandidate,
   SharedPreparationStage,
 } from '../domain'
@@ -191,6 +192,16 @@ export const preparationProgressLayer = Layer.effect(
             updatedAt,
           }
         })
+      )
+    })
+
+    const recordSharedResult = Effect.fn(
+      'PreparationProgress.recordSharedResult'
+    )(function* (jobId: string, result: PreparationSharedResult) {
+      yield* SubscriptionRef.update(jobs, (current) =>
+        updatePreparationJob(current, jobId, (job) =>
+          activeJob(job) ? { ...job, sharedResult: result } : job
+        )
       )
     })
 
@@ -628,6 +639,7 @@ export const preparationProgressLayer = Layer.effect(
       failJob,
       identify,
       jobs,
+      recordSharedResult,
       releaseReservations,
       requestCancel,
       reserve,

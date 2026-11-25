@@ -85,7 +85,13 @@ export const reservePreparationJobs = (
   }
 
   const jobs = new Map(current)
-  for (const { batchId, batchPosition, input, retryOfJobId } of reservations) {
+  for (const {
+    batchId,
+    batchPosition,
+    input,
+    retryOfJobId,
+    sharedResult,
+  } of reservations) {
     const message = 'Waiting for an AI workflow slot.'
     jobs.set(input.jobId, {
       applicationId: aiWorkflowTargetApplicationId(input.target),
@@ -114,6 +120,7 @@ export const reservePreparationJobs = (
         stage: 'queued',
         status: 'running',
       },
+      sharedResult: sharedResult ?? null,
       status: 'queued',
       target: input.target,
       updatedAt: createdAt,

@@ -38,7 +38,9 @@ The AI workflow UI follows the same hierarchy as the runtime:
 - `/ai-workflows/new` is a three-step target, document-settings, and preflight
   flow. Pasted URLs become `PostingUrl` targets. Starting from an existing
   application resolves an `ExistingApplication` target with its application,
-  job snapshot, facts release, and posting URL pins.
+  job snapshot, facts release, and posting URL pins. If that application has
+  an approved CV for the selected locale, the user can generate just the
+  cover letter.
   Its locale selector reads the active release metadata before requesting any
   locale-specific catalogue. A release without a declared default leaves the
   selector empty; the UI never guesses one.
@@ -63,10 +65,12 @@ bridge.
 2. Existing-application targets pin application, snapshot, facts release, and
    URL. The gateway rejects drift; it does not silently substitute current
    context.
-3. The package Workflow captures and analyzes the job and plans evidence once.
-   It then generates the CV first. A requested cover letter receives that exact
-   in-memory CV document and revision, so it never polls the registry or races
-   a separate workflow.
+3. The package workflow captures and analyzes the job and plans evidence once.
+   It generates a requested CV first. Cover-letter composition loads the
+   approved CV and binds to that exact revision. Retrying a failed letter in
+   the same session reuses the analysis, evidence plan, and approved CV
+   revision. The retry checks the existing application context and refuses
+   to silently use a different CV revision.
 4. CV generation creates one identifier-only authoring plan before composing
    the schema-decoded document. Cover letters compose directly from the
    approved CV and selected reviewed evidence. Each artifact checks its

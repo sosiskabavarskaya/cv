@@ -179,6 +179,7 @@ export type NewWorkflowScreenProps = {
   readonly canStart: boolean
   readonly existingApplication: {
     readonly applicationId: string
+    readonly approvedCv: boolean
     readonly company: string
     readonly contextMessage: string
     readonly contextStatus: 'waiting-for-locale' | 'loading' | 'ready' | 'error'
@@ -228,14 +229,17 @@ export const NewWorkflowScreen = ({
   tooLarge,
 }: NewWorkflowScreenProps) => {
   const translate = useUiTranslation()
+  const includeCv = existingApplication === null || form.includeCv
+  const canChooseCv = existingApplication?.approvedCv === true || !includeCv
   const settingsValid =
+    (includeCv || form.includeCoverLetter) &&
     form.locale.length > 0 &&
     localeError === null &&
     (!form.includeCoverLetter || form.prompt.trim().length > 0) &&
     promptCharactersRemaining >= 0
   const reviewReady =
     targetsValid && targetContextReady && settingsValid && guidanceReady
-  const artifactsPerTarget = form.includeCoverLetter ? 2 : 1
+  const artifactsPerTarget = Number(includeCv) + Number(form.includeCoverLetter)
   const targetCount = targetUrls.length
   const goTo = (nextStep: number) => {
     if (starting) return
@@ -447,20 +451,33 @@ export const NewWorkflowScreen = ({
                     <UiText message={'Documents to generate'} />
                   </legend>
                   <DocumentChoice
-                    checked
+                    checked={includeCv}
                     description={translate(
                       'Generate an evidence-backed, schema-valid CV candidate for each role.'
                     )}
-                    disabled
+                    disabled={!canChooseCv}
                     icon={FileText}
-                    label={translate('Tailored CV · required')}
+                    label={translate(
+                      canChooseCv ? 'Tailored CV' : 'Tailored CV · required'
+                    )}
                     value="cv"
+                    onCheckedChange={(includeCv) =>
+                      onFormChange({
+                        ...form,
+                        includeCv,
+                        includeCoverLetter:
+                          !includeCv || form.includeCoverLetter,
+                      })
+                    }
                   />
                   <DocumentChoice
                     checked={form.includeCoverLetter}
                     description={translate(
-                      'Also generate a concise letter after the CV, grounded in that exact tailored document.'
+                      includeCv
+                        ? 'Also generate a concise letter after the CV, grounded in that exact tailored document.'
+                        : 'Write a letter based on the approved CV.'
                     )}
+                    disabled={!includeCv}
                     icon={ScrollText}
                     label={translate('Cover letter')}
                     value="cover-letter"
@@ -565,31 +582,39 @@ export const NewWorkflowScreen = ({
                   </Field>
                 )}
 
-                <Collapsible className="rounded-lg border border-border">
-                  <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/50">
-                    <span className="flex items-center gap-3">
-                      <Settings2 className="size-4 text-muted-foreground" />
-                      <span>
-                        <span className="block text-sm font-medium">
-                          <UiText message={'Advanced CV guidance'} />
-                        </span>
-                        <span className="block text-xs text-muted-foreground">
-                          <UiText
-                            message={
-                              'Using reviewed guidance from the active facts release'
-                            }
-                          />
+                {includeCv ? (
+                  <Collapsible className="rounded-lg border border-border">
+                    <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/50">
+                      <span className="flex items-center gap-3">
+                        <Settings2 className="size-4 text-muted-foreground" />
+                        <span>
+                          <span className="block text-sm font-medium">
+                            <UiText message={'Advanced CV guidance'} />
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            <UiText
+                              message={
+                                'Using reviewed guidance from the active facts release'
+                              }
+                            />
+                          </span>
                         </span>
                       </span>
-                    </span>
-                    <ChevronDown className="size-4 text-muted-foreground" />
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <div className="border-t border-border p-4">
-                      {guidancePanel}
-                    </div>
-                  </CollapsibleContent>
-                </Collapsible>
+                      <ChevronDown className="size-4 text-muted-foreground" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <div className="border-t border-border p-4">
+                        {guidancePanel}
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+                ) : existingApplication?.approvedCv !== true ? (
+                  <p className="text-sm text-destructive">
+                    <UiText
+                      message={'An approved CV is required for this locale.'}
+                    />
+                  </p>
+                ) : null}
 
                 {executionEnvironment}
               </CardContent>
@@ -643,9 +668,15 @@ export const NewWorkflowScreen = ({
                         <UiText message={'Documents'} />
                       </dt>
                       <dd className="mt-1 font-medium">
-                        {form.includeCoverLetter
-                          ? 'Tailored CV + cover letter'
-                          : 'Tailored CV'}
+                        <UiText
+                          message={
+                            !includeCv
+                              ? 'Cover letter'
+                              : form.includeCoverLetter
+                                ? 'Tailored CV + cover letter'
+                                : 'Tailored CV'
+                          }
+                        />
                       </dd>
                     </div>
                     <div>
@@ -661,8 +692,9 @@ export const NewWorkflowScreen = ({
                         <UiText message={'Execution'} />
                       </dt>
                       <dd className="mt-1 font-medium">
-                        {targetCount * artifactsPerTarget} artifacts · up to 2
-                        Codex calls concurrently
+                        {targetCount * artifactsPerTarget} artifact
+                        {targetCount * artifactsPerTarget === 1 ? '' : 's'} · up
+                        to 2 Codex calls concurrently
                       </dd>
                     </div>
                   </dl>
@@ -717,9 +749,11 @@ export const NewWorkflowScreen = ({
                     ready={guidanceReady}
                     label={translate('Generation settings')}
                     description={
-                      form.includeCoverLetter
-                        ? 'CV guidance and cover-letter instructions are ready'
-                        : 'CV guidance loaded and schema-valid'
+                      !includeCv
+                        ? translate('Write a letter based on the approved CV.')
+                        : form.includeCoverLetter
+                          ? 'CV guidance and cover-letter instructions are ready'
+                          : 'CV guidance loaded and schema-valid'
                     }
                   />
                   <PreflightRow

@@ -169,6 +169,8 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Could not save the review': 'Не удалось сохранить результат проверки',
   'Could not update the connection': 'Не удалось обновить подключение',
   'Cover letter': 'Сопроводительное письмо',
+  'An approved CV is required for this locale.':
+    'Для этого языка нужно утверждённое резюме.',
   'Cover letter preview': 'Предпросмотр письма',
   'Cover letter ·': 'Сопроводительное письмо ·',
   'Create application': 'Сохранить вакансию',
@@ -459,6 +461,8 @@ export const russianMessages: Readonly<Record<string, string>> = {
     'Резюме, сопроводительные письма и материалы по этой вакансии.',
   Retry: 'Повторить',
   'Retry Codex check': 'Повторить проверку Codex',
+  'Retry cover letter': 'Повторить сопроводительное письмо',
+  'Run again': 'Запустить снова',
   'Retry failed': 'Повторить неудавшиеся',
   'Return to applications': 'Вернуться к вакансиям',
   'Return to workflow': 'Вернуться к подготовке',
@@ -528,6 +532,10 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Suspected closed': 'Возможно, закрыто',
   'Table density': 'Плотность таблицы',
   'Table view': 'Вид таблицы',
+  'Tailored CV': 'Резюме под вакансию',
+  'Tailored CV + cover letter': 'Резюме и сопроводительное письмо',
+  'Write a letter based on the approved CV.':
+    'Подготовить письмо на основе утверждённого резюме.',
   'Tailored CV · required': 'Резюме под вакансию · обязательно',
   'Take home': 'Тестовое задание',
   Target: 'Цель',
