@@ -74,9 +74,8 @@ const combineGenerationMetadata = (
   },
 })
 
-const selectedEvidenceIds = (plan: EvidencePlan): ReadonlyArray<string> => [
-  ...new Set(plan.requirements.flatMap(({ evidenceIds }) => evidenceIds)),
-]
+const selectedEvidenceIds = (plan: EvidencePlan): ReadonlySet<string> =>
+  new Set(plan.requirements.flatMap(({ evidenceIds }) => evidenceIds))
 
 const missingPlanBinding = (
   section: string,
@@ -297,7 +296,10 @@ export const makePreparationGenerationGateway = Effect.fn(
     evidencePlan: EvidencePlan
   ) {
     const source = cvAuthoringSourceForGeneration(context.factsCatalogue)
-    const policy = cvAuthoringPolicyForGeneration(source)
+    const policy = cvAuthoringPolicyForGeneration(
+      source,
+      selectedEvidenceIds(evidencePlan)
+    )
     const planningPrompt = [
       'Target role terminology and responsibilities:',
       formatted({
@@ -311,6 +313,7 @@ export const makePreparationGenerationGateway = Effect.fn(
       formatted(evidencePlan),
       'Deterministic experience-first selection policy. The budgets are validator inputs, not output fields:',
       formatted(policy),
+      'When the experience minimum is three, select fewer projects than experience entries.',
       'Reviewed authoring source with exact provenance bindings and evidence ownership:',
       formatted(source),
     ].join('\n\n')
@@ -319,7 +322,7 @@ export const makePreparationGenerationGateway = Effect.fn(
       cvAuthoringPlanGenerationContract,
       {
         instructions:
-          'Create one identifier-only CV authoring plan. Select experience and projects within the supplied deterministic budgets, prioritize employment, and order by role relevance then recency. Allocate only role-selected evidence owned by each item. Select only relevant skill groups, education, profile evidence, and additional evidence. Education periods are omitted by default and are not part of this plan. Return IDs only, without budgets, strategy, rationale, objectives, notes, or prose.',
+          'Create one identifier-only CV authoring plan. Select experience and projects from the eligible IDs in the supplied policy within its budgets. Prioritize employment and order by role relevance then recency. Allocate only role-selected evidence owned by each item. Select only relevant skill groups, education, profile evidence, and additional evidence. Education periods are omitted by default and are not part of this plan. Return IDs only, without budgets, strategy, rationale, objectives, notes, or prose.',
         prompt: planningPrompt,
       }
     )
@@ -342,7 +345,7 @@ export const makePreparationGenerationGateway = Effect.fn(
       cvAuthoringPlanGenerationContract,
       {
         instructions:
-          'Repair the CV authoring plan using only supplied exact IDs. Satisfy deterministic selection budgets, keep projects subordinate to experience, and allocate only role-selected evidence owned by each item. Return IDs only.',
+          'Repair the CV authoring plan using only supplied exact IDs. Select experience and projects from the eligible IDs in the supplied policy, satisfy its budgets, and allocate only role-selected evidence owned by each item. Return IDs only.',
         prompt: [
           planningPrompt,
           'Previous invalid authoring plan:',
@@ -493,10 +496,9 @@ export const makePreparationGenerationGateway = Effect.fn(
       const references = evidenceReferencesForGeneration(context.factsCatalogue)
       const request = buildCoverLetterGenerationRequest({
         approvedCv: context.referenceCv,
-        evidence: resolveEvidenceReferences(
-          references,
-          selectedEvidenceIds(evidencePlan)
-        ),
+        evidence: resolveEvidenceReferences(references, [
+          ...selectedEvidenceIds(evidencePlan),
+        ]),
         job: {
           company: analysis.company,
           keywords: analysis.keywords,

@@ -51,22 +51,35 @@ const projectBudget = (availableItems: number): SectionBudget => ({
   targetItems: Math.min(2, availableItems),
 })
 
+const itemsWithSelectedEvidence = (
+  items: ReadonlyArray<CvAuthoringItem>,
+  roleEvidenceIds: ReadonlySet<string>
+): ReadonlyArray<CvAuthoringItem> =>
+  items.flatMap(({ evidenceIds, id }) => {
+    const selected = evidenceIds.filter((evidenceId) =>
+      roleEvidenceIds.has(evidenceId)
+    )
+    return selected.length === 0 ? [] : [{ id, evidenceIds: selected }]
+  })
+
 export const cvAuthoringPolicyForGeneration = (
-  source: CvAuthoringSource
-): CvAuthoringPolicy => ({
-  budgets: {
-    experience: experienceBudget(source.experience.length),
-    projects: projectBudget(source.projects.length),
-  },
-  experience: source.experience.map(({ evidenceIds, id }) => ({
-    evidenceIds,
-    id,
-  })),
-  projects: source.projects.map(({ evidenceIds, id }) => ({
-    evidenceIds,
-    id,
-  })),
-})
+  source: CvAuthoringSource,
+  roleEvidenceIds: ReadonlySet<string>
+): CvAuthoringPolicy => {
+  const experience = itemsWithSelectedEvidence(
+    source.experience,
+    roleEvidenceIds
+  )
+  const projects = itemsWithSelectedEvidence(source.projects, roleEvidenceIds)
+  return {
+    budgets: {
+      experience: experienceBudget(experience.length),
+      projects: projectBudget(projects.length),
+    },
+    experience,
+    projects,
+  }
+}
 
 const selectedEvidenceIds = (plan: EvidencePlan): ReadonlySet<string> =>
   new Set(plan.requirements.flatMap(({ evidenceIds }) => evidenceIds))
@@ -153,7 +166,7 @@ export const cvAuthoringPlanIssues = (
   plan: CvAuthoringPlan
 ): ReadonlyArray<CvAuthoringIssue> => {
   const roleEvidenceIds = selectedEvidenceIds(evidencePlan)
-  const policy = cvAuthoringPolicyForGeneration(source)
+  const policy = cvAuthoringPolicyForGeneration(source, roleEvidenceIds)
   const referenceById = new Map(
     source.references.map((reference) => [reference.id, reference])
   )
