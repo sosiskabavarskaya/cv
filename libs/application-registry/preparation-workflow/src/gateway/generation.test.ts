@@ -375,13 +375,12 @@ describe('preparation generation gateway evidence grounding', () => {
     })
   })
 
-  test('composes a cover letter directly from selected evidence', async () => {
+  test('composes a cover letter from selected evidence and binds the approved CV revision', async () => {
     const harness = generationHarness([
       {
         $schema: 'cover-letter.v1',
         body: 'I use Effect to build reliable systems.',
         locale: 'en',
-        referenceCvRevisionId: 'revision-cv-1',
       },
     ])
     const gateway = await Effect.runPromise(
@@ -399,13 +398,18 @@ describe('preparation generation gateway evidence grounding', () => {
       gateway.composeCoverLetter(input, bootstrap, analysis, plan)
     )
 
-    const compositionPrompt = harness.requests.at(0)?.prompt
+    const request = harness.requests.at(0)
+    const compositionPrompt = request?.prompt
+    expect(JSON.stringify(request?.outputSchema)).not.toContain(
+      'referenceCvRevisionId'
+    )
     expect(compositionPrompt).toContain('"id": "skills.groups.0.skills.2"')
     expect(compositionPrompt).not.toContain('"name": "English"')
     expect(composed).toMatchObject({
       _tag: 'CoverLetter',
       document: {
         body: 'I use Effect to build reliable systems.',
+        referenceCvRevisionId: 'revision-cv-1',
       },
     })
   })
