@@ -158,7 +158,7 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
         interruptRetryPolicy: stopActivityInterruptRetries,
         execute: withActivityTimeout(
           'planning',
-          '2 minutes',
+          '6 minutes',
           gateway.planCv(artifactInput, context, analysis, evidence)
         ),
       })
@@ -175,7 +175,7 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
         interruptRetryPolicy: stopActivityInterruptRetries,
         execute: withActivityTimeout(
           'composition',
-          '3 minutes',
+          '8 minutes',
           gateway.composeCv(artifactInput, context, analysis, plan.plan)
         ),
       })
@@ -206,7 +206,7 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
         interruptRetryPolicy: stopActivityInterruptRetries,
         execute: withActivityTimeout(
           'composition',
-          '3 minutes',
+          '6 minutes',
           gateway.composeCoverLetter(artifactInput, context, analysis, evidence)
         ),
       })
@@ -318,7 +318,7 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
             interruptRetryPolicy: stopActivityInterruptRetries,
             execute: withActivityTimeout(
               'analysis',
-              '2 minutes',
+              '5 minutes',
               gateway.analyze(primaryInput, initialContext)
             ),
           }))
@@ -363,7 +363,7 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
             interruptRetryPolicy: stopActivityInterruptRetries,
             execute: withActivityTimeout(
               'evidence',
-              '2 minutes',
+              '6 minutes',
               gateway.planEvidence(primaryInput, context, analysis.analysis)
             ),
           }))
