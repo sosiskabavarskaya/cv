@@ -2,6 +2,7 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { desktopProduct } from '../desktop.config'
+import { loadWorkspaceDotEnv } from './start'
 
 if (!process.env.WSL_INTEROP) {
   console.error('This target launches a native Windows build from WSL.')
@@ -29,12 +30,25 @@ if ((await wslpath.exited) !== 0 || windowsDistribution.length === 0) {
 }
 
 const quote = (value: string) => `'${value.replaceAll("'", "''")}'`
+const mergedEnv = loadWorkspaceDotEnv()
+const forwardedEnvKeys = [
+  'CV_AI_PROVIDER',
+  'CV_AI_MODEL',
+  'CV_AI_EFFORT',
+  'CV_AI_TIMEOUT',
+  'CV_AGY_TIMEOUT',
+] as const
+const forwardedEnvAssignments = forwardedEnvKeys.flatMap((key) => {
+  const value = mergedEnv[key]?.trim()
+  return value && value.length > 0 ? [`$env:${key} = ${quote(value)}`] : []
+})
 const source = quote(windowsDistribution)
 const processName = quote(desktopProduct.executableName)
 const destinationName = quote(`${desktopProduct.executableName}-Development`)
 const executableName = quote(`${desktopProduct.executableName}.exe`)
 const script = [
   "$ErrorActionPreference = 'Stop'",
+  ...forwardedEnvAssignments,
   `$running = Get-Process -Name ${processName} -ErrorAction SilentlyContinue | Select-Object -First 1`,
   `if ($null -ne $running) { throw ('Close the running ${desktopProduct.name} process (PID ' + $running.Id + ') before replacing the development build.') }`,
   `$destination = Join-Path $env:LOCALAPPDATA ${destinationName}`,

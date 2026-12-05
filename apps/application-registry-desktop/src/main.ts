@@ -1,9 +1,9 @@
 import { join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
+  DesktopAiGenerationRequestSchema,
   type DesktopBridgeErrorCode,
   type DesktopBridgeResult,
-  DesktopCodexGenerationRequestSchema,
   DesktopDocumentAssistantRequestSchema,
   DesktopFetchRequestSchema,
   DesktopOperationIdSchema,
@@ -26,8 +26,8 @@ import {
   shell,
 } from 'electron'
 import { desktopProduct } from '../desktop.config'
-import type { CodexSdkError } from './codex/sdk'
-import { DesktopCodex, desktopCodexLayer } from './codex/service'
+import { DesktopAi, desktopAiLayer } from './ai/service'
+import type { AiProviderError } from './ai/shared'
 import { DesktopDiagnostics, desktopDiagnosticsLayer } from './diagnostics'
 import { DesktopIpcRequestError, desktopIpc } from './ipc'
 import {
@@ -68,7 +68,7 @@ const success = <Value>(value: Value): DesktopBridgeResult<Value> => ({
 })
 
 type DesktopExpectedError =
-  | CodexSdkError
+  | AiProviderError
   | DesktopIpcRequestError
   | DesktopNetworkError
   | DesktopRegistryConnectionError
@@ -87,7 +87,7 @@ const publicFailure = (
   error: DesktopExpectedError
 ): DesktopBridgeResult<never> =>
   Match.value(error).pipe(
-    Match.tag('CodexSdkError', (failure) =>
+    Match.tag('AiProviderError', (failure) =>
       bridgeFailure(failure.code, failure.message, failure.details)
     ),
     Match.tag('DesktopNetworkError', (failure) =>
@@ -217,24 +217,19 @@ const createDesktopLayer = () => {
   const diagnostics = desktopDiagnosticsLayer(app.getPath('userData')).pipe(
     Layer.provide(platform)
   )
-  const codex = desktopCodexLayer({
-    executable: packagedCodexExecutable(),
+  const ai = desktopAiLayer({
+    packagedCodexExecutable: packagedCodexExecutable(),
     temporaryPath: app.getPath('temp'),
+    userDataPath: app.getPath('userData'),
   }).pipe(Layer.provide(Layer.merge(NodeFileSystem.layer, diagnostics)))
-  return Layer.mergeAll(
-    settings,
-    network,
-    registryConnection,
-    codex,
-    diagnostics
-  )
+  return Layer.mergeAll(settings, network, registryConnection, ai, diagnostics)
 }
 
 type DesktopRuntime = ManagedRuntime.ManagedRuntime<
   | DesktopSettings
   | DesktopNetwork
   | DesktopRegistryConnection
-  | DesktopCodex
+  | DesktopAi
   | DesktopDiagnostics,
   never
 >
@@ -245,7 +240,7 @@ const run = <Value, Error extends DesktopExpectedError>(
   operation: Effect.Effect<
     Value,
     Error,
-    DesktopSettings | DesktopNetwork | DesktopRegistryConnection | DesktopCodex
+    DesktopSettings | DesktopNetwork | DesktopRegistryConnection | DesktopAi
   >
 ): Promise<DesktopBridgeResult<Value>> =>
   runtime.runPromise(
@@ -289,10 +284,7 @@ const installIpc = (runtime: DesktopRuntime) => {
     operation: Effect.Effect<
       Value,
       Error,
-      | DesktopSettings
-      | DesktopNetwork
-      | DesktopRegistryConnection
-      | DesktopCodex
+      DesktopSettings | DesktopNetwork | DesktopRegistryConnection | DesktopAi
     >
   ) =>
     validSender(event)
@@ -337,44 +329,44 @@ const installIpc = (runtime: DesktopRuntime) => {
       )
     )
   )
-  ipcMain.handle(desktopIpc.codexGenerate, (event, input: unknown) =>
+  ipcMain.handle(desktopIpc.aiGenerate, (event, input: unknown) =>
     invoke(
       event,
-      'codex_generation_failed',
-      decode(DesktopCodexGenerationRequestSchema, input).pipe(
+      'ai_generation_failed',
+      decode(DesktopAiGenerationRequestSchema, input).pipe(
         Effect.flatMap((request) =>
-          Effect.flatMap(DesktopCodex, (codex) => codex.generate(request))
+          Effect.flatMap(DesktopAi, (ai) => ai.generate(request))
         )
       )
     )
   )
-  ipcMain.handle(desktopIpc.codexAssist, (event, input: unknown) =>
+  ipcMain.handle(desktopIpc.aiAssist, (event, input: unknown) =>
     invoke(
       event,
-      'codex_generation_failed',
+      'ai_generation_failed',
       decode(DesktopDocumentAssistantRequestSchema, input).pipe(
         Effect.flatMap((request) =>
-          Effect.flatMap(DesktopCodex, (codex) => codex.assist(request))
+          Effect.flatMap(DesktopAi, (ai) => ai.assist(request))
         )
       )
     )
   )
-  ipcMain.handle(desktopIpc.codexCancel, (event, input: unknown) =>
+  ipcMain.handle(desktopIpc.aiCancel, (event, input: unknown) =>
     invoke(
       event,
-      'codex_cancelled',
+      'ai_cancelled',
       decode(DesktopOperationIdSchema, input).pipe(
         Effect.flatMap((operationId) =>
-          Effect.flatMap(DesktopCodex, (codex) => codex.cancel(operationId))
+          Effect.flatMap(DesktopAi, (ai) => ai.cancel(operationId))
         )
       )
     )
   )
-  ipcMain.handle(desktopIpc.codexStatus, (event) =>
+  ipcMain.handle(desktopIpc.aiStatus, (event) =>
     invoke(
       event,
-      'codex_startup_failed',
-      Effect.flatMap(DesktopCodex, (codex) => codex.status)
+      'ai_startup_failed',
+      Effect.flatMap(DesktopAi, (ai) => ai.status)
     )
   )
 }

@@ -1,7 +1,8 @@
 import type {
+  DesktopAiGenerationRequest,
+  DesktopAiGenerationResult,
+  DesktopAiProvider,
   DesktopBridgeErrorCode,
-  DesktopCodexGenerationRequest,
-  DesktopCodexGenerationResult,
   DesktopDocumentAssistantRequest,
   DesktopDocumentAssistantResult,
   DesktopTokenUsage,
@@ -10,73 +11,45 @@ import type {
   DocumentPath,
 } from '@cv/application-registry-desktop-contract'
 import {
-  DesktopCodexThreadIdSchema,
+  DesktopAiThreadIdSchema,
   DocumentAssistantResponseSchema,
   DocumentPathSchema,
   defaultDocumentAssistantProtectedPaths,
 } from '@cv/application-registry-desktop-contract'
-import {
-  Codex,
-  type CodexOptions,
-  type ThreadOptions,
-  type TurnOptions,
-  type Usage,
-} from '@openai/codex-sdk'
 import { Match, Predicate, Schema } from 'effect'
 import type { JsonSchema } from 'effect/JsonSchema'
 
-type CodexTurn = {
-  readonly finalResponse: string
-  readonly usage: Usage | null
-}
-
-type CodexThread = {
-  readonly id: string | null
-  readonly run: (input: string, options?: TurnOptions) => Promise<CodexTurn>
-}
-
-type CodexClient = {
-  readonly resumeThread: (id: string, options?: ThreadOptions) => CodexThread
-  readonly startThread: (options?: ThreadOptions) => CodexThread
-}
-
-export type CodexFactory = (options?: CodexOptions) => CodexClient
-
-type CodexSdkOptions = {
-  readonly codexFactory?: CodexFactory
-  readonly cwd?: string
-  readonly environment?: NodeJS.ProcessEnv
-  readonly executable?: string
-}
+import { aiProviderDisplayName } from './config'
 
 const maxDiagnosticCharacters = 8_000
 
-const CodexSdkErrorCodeSchema = Schema.Literals([
-  'codex_cancelled',
-  'codex_generation_failed',
-  'codex_model_unavailable',
-  'codex_not_authenticated',
-  'codex_not_available',
-  'codex_output_invalid',
-  'codex_rate_limited',
-  'codex_state_initialization_failed',
+const AiProviderErrorCodeSchema = Schema.Literals([
+  'ai_cancelled',
+  'ai_generation_failed',
+  'ai_model_unavailable',
+  'ai_not_authenticated',
+  'ai_not_available',
+  'ai_output_invalid',
+  'ai_rate_limited',
+  'ai_state_initialization_failed',
+  'configuration_invalid',
   'invalid_request',
 ])
-type CodexSdkErrorCode = Extract<
+export type AiProviderErrorCode = Extract<
   DesktopBridgeErrorCode,
-  typeof CodexSdkErrorCodeSchema.Type
+  typeof AiProviderErrorCodeSchema.Type
 >
 
-export class CodexSdkError extends Schema.TaggedErrorClass<CodexSdkError>()(
-  'CodexSdkError',
+export class AiProviderError extends Schema.TaggedErrorClass<AiProviderError>()(
+  'AiProviderError',
   {
-    code: CodexSdkErrorCodeSchema,
+    code: AiProviderErrorCodeSchema,
     details: Schema.NullOr(Schema.String),
     message: Schema.String,
   }
 ) {
   constructor(
-    code: CodexSdkErrorCode,
+    code: AiProviderErrorCode,
     message: string,
     details: string | null = null
   ) {
@@ -84,16 +57,7 @@ export class CodexSdkError extends Schema.TaggedErrorClass<CodexSdkError>()(
   }
 }
 
-export const resolveCodexExecutable = ({
-  environment = process.env,
-}: {
-  readonly environment?: NodeJS.ProcessEnv
-} = {}): string | undefined => {
-  const configured = environment.CV_CODEX_EXECUTABLE?.trim()
-  return configured || undefined
-}
-
-const allowedEnvironmentKeys = new Set([
+const baseAllowedEnvironmentKeys = new Set([
   'ALL_PROXY',
   'APPDATA',
   'COLORTERM',
@@ -125,37 +89,24 @@ const allowedEnvironmentKeys = new Set([
   'no_proxy',
 ])
 
-export const codexEnvironment = (
-  environment: NodeJS.ProcessEnv
+export const providerEnvironment = (
+  environment: NodeJS.ProcessEnv,
+  allowedPrefixes: ReadonlyArray<string> = []
 ): Record<string, string> =>
   Object.fromEntries(
-    Object.entries(environment).flatMap(([key, value]) =>
-      allowedEnvironmentKeys.has(key) && value !== undefined
-        ? [[key, value]]
-        : []
-    )
+    Object.entries(environment).flatMap(([key, value]) => {
+      if (value === undefined) return []
+      const allowed =
+        baseAllowedEnvironmentKeys.has(key) ||
+        allowedPrefixes.some((prefix) => key.startsWith(prefix))
+      return allowed ? [[key, value]] : []
+    })
   )
 
-const jsonOutput = (text: string): unknown => {
-  const trimmed = text.trim()
-  const unfenced = trimmed.startsWith('```')
-    ? trimmed.replace(/^```(?:json)?\s*/u, '').replace(/\s*```$/u, '')
-    : trimmed
-  try {
-    return JSON.parse(unfenced) as unknown
-  } catch (error) {
-    throw new CodexSdkError(
-      'codex_output_invalid',
-      'Codex completed without valid JSON output.',
-      diagnostic(error)
-    )
-  }
-}
-
-const diagnostic = (error: unknown): string =>
+export const diagnostic = (error: unknown): string =>
   Match.value(error).pipe(
-    Match.when(Predicate.isError, (error) =>
-      [error.message, error.stack]
+    Match.when(Predicate.isError, (err) =>
+      [err.message, err.stack]
         .filter(
           (part, index, parts): part is string =>
             typeof part === 'string' &&
@@ -165,65 +116,98 @@ const diagnostic = (error: unknown): string =>
         .join('\n')
         .slice(-maxDiagnosticCharacters)
     ),
-    Match.orElse((error) => String(error).slice(-maxDiagnosticCharacters))
+    Match.orElse((err) => String(err).slice(-maxDiagnosticCharacters))
   )
 
-export const normalizeCodexSdkError = (
+export const jsonOutput = (
+  text: string,
+  provider: DesktopAiProvider
+): unknown => {
+  const trimmed = text.trim()
+  const unfenced = trimmed.startsWith('```')
+    ? trimmed.replace(/^```(?:json)?\s*/u, '').replace(/\s*```$/u, '')
+    : trimmed
+  try {
+    return JSON.parse(unfenced) as unknown
+  } catch (error) {
+    throw new AiProviderError(
+      'ai_output_invalid',
+      `${aiProviderDisplayName(provider)} completed without valid JSON output.`,
+      diagnostic(error)
+    )
+  }
+}
+
+export const normalizeAiError = (
+  provider: DesktopAiProvider,
   error: unknown,
   aborted = false
-): CodexSdkError => {
-  if (Schema.is(CodexSdkError)(error)) return error
+): AiProviderError => {
+  if (Schema.is(AiProviderError)(error)) return error
   const details = diagnostic(error)
+  const name = aiProviderDisplayName(provider)
 
   if (
     aborted ||
     (error instanceof DOMException && error.name === 'AbortError') ||
     /abort(?:ed)?|operation was cancelled/iu.test(details)
   ) {
-    return new CodexSdkError(
-      'codex_cancelled',
-      'The Codex generation was cancelled.',
-      details
-    )
-  }
-  if (/rate limit|usage limit|too many requests|\b429\b/iu.test(details)) {
-    return new CodexSdkError(
-      'codex_rate_limited',
-      'The local Codex account has reached a usage limit.',
+    return new AiProviderError(
+      'ai_cancelled',
+      `The ${name} generation was cancelled.`,
       details
     )
   }
   if (
-    /not logged in|not signed in|login required|authentication|unauthori[sz]ed|\b401\b/iu.test(
+    /rate limit|usage limit|quota|resource exhausted|too many requests|\b429\b/iu.test(
       details
     )
   ) {
-    return new CodexSdkError(
-      'codex_not_authenticated',
-      'The native Codex installation is not signed in. Sign in with Codex, then run the workflow again.',
+    return new AiProviderError(
+      'ai_rate_limited',
+      `The local ${name} account has reached a usage limit.`,
       details
     )
   }
-  if (/model.+(?:not found|unavailable|unsupported)/iu.test(details)) {
-    return new CodexSdkError(
-      'codex_model_unavailable',
-      'The model configured in the native Codex installation is unavailable.',
+  if (
+    /not logged in|not signed in|login required|authentication required|please visit the url to log in|authentication|unauthori[sz]ed|\b401\b/iu.test(
+      details
+    )
+  ) {
+    return new AiProviderError(
+      'ai_not_authenticated',
+      provider === 'antigravity'
+        ? 'Antigravity (agy) is not signed in. Sign in with `agy`, then run the workflow again.'
+        : 'The native Codex installation is not signed in. Sign in with Codex, then run the workflow again.',
+      details
+    )
+  }
+  if (
+    /model.+(?:not found|unavailable|unsupported|unknown)|unknown model/iu.test(
+      details
+    )
+  ) {
+    return new AiProviderError(
+      'ai_model_unavailable',
+      `The model configured for ${name} is unavailable.`,
       details
     )
   }
   if (
     /ENOENT|not found|cannot find the file|is not recognized/iu.test(details)
   ) {
-    return new CodexSdkError(
-      'codex_not_available',
-      'The native Codex executable could not be found. Install or update Codex, then run the workflow again.',
+    return new AiProviderError(
+      'ai_not_available',
+      provider === 'antigravity'
+        ? 'The Antigravity CLI (`agy`) executable could not be found. Install `agy` or set CV_AGY_EXECUTABLE, then try again.'
+        : 'The native Codex executable could not be found. Install or update Codex, then run the workflow again.',
       details
     )
   }
   if (/sqlite|database|migration|checksum/iu.test(details)) {
-    return new CodexSdkError(
-      'codex_state_initialization_failed',
-      'The native Codex installation could not initialize its local state.',
+    return new AiProviderError(
+      'ai_state_initialization_failed',
+      `The local ${name} installation could not initialize its local state.`,
       details
     )
   }
@@ -232,20 +216,20 @@ export const normalizeCodexSdkError = (
       details
     )
   ) {
-    return new CodexSdkError(
+    return new AiProviderError(
       'invalid_request',
-      'Codex rejected the structured-output schema.',
+      `${name} rejected the structured-output schema.`,
       details
     )
   }
-  return new CodexSdkError(
-    'codex_generation_failed',
-    'The local Codex generation failed.',
+  return new AiProviderError(
+    'ai_generation_failed',
+    `The local ${name} generation failed.`,
     details
   )
 }
 
-const generationPrompt = (request: DesktopCodexGenerationRequest): string =>
+export const generationPrompt = (request: DesktopAiGenerationRequest): string =>
   [
     request.instructions,
     'Return only the JSON value requested by the supplied output schema.',
@@ -316,7 +300,7 @@ const wireDocumentPatchJsonSchemas = ['add', 'replace'].map((op) => ({
   type: 'object',
 }))
 
-const documentAssistantOutputSchema = {
+export const documentAssistantOutputSchema = {
   additionalProperties: false,
   properties: {
     patches: {
@@ -362,7 +346,9 @@ const assistantTurnPayload = (
     2
   )
 
-const assistantPrompt = (request: DesktopDocumentAssistantRequest): string => {
+export const assistantPrompt = (
+  request: DesktopDocumentAssistantRequest
+): string => {
   const protectedPaths = [
     ...defaultDocumentAssistantProtectedPaths,
     ...(request.protectedPaths ?? []),
@@ -370,6 +356,7 @@ const assistantPrompt = (request: DesktopDocumentAssistantRequest): string => {
   return [
     'You are the document assistant inside a CV and cover-letter editor.',
     'Return a direct reply to the user and zero or more document patches.',
+    'Do not invoke tools, commands, web search, or external resources.',
     'A chat-only answer must use an empty patches array.',
     'Patch paths are tuples of object keys and zero-based array indexes.',
     'Patches are applied in their returned order. Use add only for a new object field or an array insertion, replace only for an existing value, and remove only for an existing value.',
@@ -402,10 +389,10 @@ const own = (value: object, key: string): boolean => Object.hasOwn(value, key)
 const isJsonArray = (value: Schema.Json): value is Schema.JsonArray =>
   Array.isArray(value)
 
-const patchFailure = (message: string, patch: DocumentPatch): CodexSdkError =>
-  new CodexSdkError(
-    'codex_output_invalid',
-    'Codex returned an invalid document edit.',
+const patchFailure = (message: string, patch: DocumentPatch): AiProviderError =>
+  new AiProviderError(
+    'ai_output_invalid',
+    'AI returned an invalid document edit.',
     `${message} Patch: ${JSON.stringify(patch)}`
   )
 
@@ -482,9 +469,9 @@ const applyPatchAt = (
 }
 
 /**
- * Validates patches against the exact document snapshot supplied to Codex.
- * This catches stale/inapplicable paths before the renderer performs its own
- * checkpoint comparison and document-schema validation.
+ * Validates patches against the exact document snapshot supplied to the AI
+ * provider. This catches stale/inapplicable paths before the renderer performs
+ * its own checkpoint comparison and document-schema validation.
  */
 export const validateDocumentPatches = (
   document: Schema.Json,
@@ -510,25 +497,9 @@ export const validateDocumentPatches = (
   }
 }
 
-const tokenUsage = (usage: Usage | null): DesktopTokenUsage => ({
-  inputTokens: usage?.input_tokens ?? null,
-  outputTokens: usage?.output_tokens ?? null,
-  totalTokens: usage === null ? null : usage.input_tokens + usage.output_tokens,
-})
-
-const restrictedThreadOptions = (
-  workingDirectory: string | undefined
-): ThreadOptions => ({
-  approvalPolicy: 'never',
-  networkAccessEnabled: false,
-  sandboxMode: 'read-only',
-  skipGitRepoCheck: true,
-  webSearchMode: 'disabled',
-  workingDirectory,
-})
-
 const decodeAssistantResponse = async (
-  output: unknown
+  output: unknown,
+  provider: DesktopAiProvider
 ): Promise<DocumentAssistantResponse> => {
   try {
     const wire = await Schema.decodeUnknownPromise(
@@ -549,39 +520,62 @@ const decodeAssistantResponse = async (
       { onExcessProperty: 'error' }
     )
   } catch (error) {
-    throw new CodexSdkError(
-      'codex_output_invalid',
-      'Codex returned an invalid document-assistant response.',
+    throw new AiProviderError(
+      'ai_output_invalid',
+      `${aiProviderDisplayName(provider)} returned an invalid document-assistant response.`,
       diagnostic(error)
     )
   }
 }
 
-const defaultCodexFactory: CodexFactory = (options) => {
-  const codex = new Codex(options)
-  return {
-    resumeThread: (id, threadOptions) => codex.resumeThread(id, threadOptions),
-    startThread: (threadOptions) => codex.startThread(threadOptions),
-  }
+export type AiTurnInput = {
+  readonly outputSchema: JsonSchema
+  readonly prompt: string
+  readonly signal: AbortSignal
+  readonly threadId?: string
+  readonly workingDirectory?: string
 }
 
-export class CodexSdk {
+export type AiTurnOutput = {
+  readonly output: unknown
+  readonly threadId: string | null
+  readonly usage: DesktopTokenUsage
+}
+
+export interface AiProviderAdapter {
+  readonly effort: string | null
+  readonly executable: string | null
+  readonly executor: string
+  readonly model: string | null
+  readonly provider: DesktopAiProvider
+  readonly runTurn: (input: AiTurnInput) => Promise<AiTurnOutput>
+}
+
+export class AiSessionRunner {
   readonly #active = new Map<string, AbortController>()
   readonly #activeThreads = new Map<string, string>()
-  readonly #codex: CodexClient
+  readonly #adapter: AiProviderAdapter
   readonly #cwd: string | undefined
-  readonly executable: string | undefined
 
-  constructor(options: CodexSdkOptions) {
-    this.#cwd = options.cwd
-    const environment = options.environment ?? process.env
-    const factory = options.codexFactory ?? defaultCodexFactory
-    this.executable =
-      options.executable ?? resolveCodexExecutable({ environment })
-    this.#codex = factory({
-      codexPathOverride: this.executable,
-      env: codexEnvironment(environment),
-    })
+  constructor(adapter: AiProviderAdapter, cwd?: string) {
+    this.#adapter = adapter
+    this.#cwd = cwd
+  }
+
+  get provider(): DesktopAiProvider {
+    return this.#adapter.provider
+  }
+
+  get executable(): string | null {
+    return this.#adapter.executable
+  }
+
+  get model(): string | null {
+    return this.#adapter.model
+  }
+
+  get effort(): string | null {
+    return this.#adapter.effort
   }
 
   async #runOperation<Value>(
@@ -589,9 +583,9 @@ export class CodexSdk {
     operation: (signal: AbortSignal) => Promise<Value>
   ): Promise<Value> {
     if (this.#active.has(operationId)) {
-      throw new CodexSdkError(
+      throw new AiProviderError(
         'invalid_request',
-        'The Codex operation ID is already active.'
+        'The AI operation ID is already active.'
       )
     }
 
@@ -600,27 +594,31 @@ export class CodexSdk {
     try {
       return await operation(controller.signal)
     } catch (error) {
-      throw normalizeCodexSdkError(error, controller.signal.aborted)
+      throw normalizeAiError(
+        this.#adapter.provider,
+        error,
+        controller.signal.aborted
+      )
     } finally {
       this.#active.delete(operationId)
     }
   }
 
   async generate(
-    request: DesktopCodexGenerationRequest,
+    request: DesktopAiGenerationRequest,
     workingDirectory = this.#cwd
-  ): Promise<DesktopCodexGenerationResult> {
+  ): Promise<DesktopAiGenerationResult> {
     return this.#runOperation(request.operationId, async (signal) => {
-      const thread = this.#codex.startThread(
-        restrictedThreadOptions(workingDirectory)
-      )
-      const turn = await thread.run(generationPrompt(request), {
+      const turn = await this.#adapter.runTurn({
         outputSchema: request.outputSchema,
+        prompt: generationPrompt(request),
         signal,
+        ...(workingDirectory === undefined ? {} : { workingDirectory }),
       })
       return {
-        output: jsonOutput(turn.finalResponse),
-        usage: tokenUsage(turn.usage),
+        executor: this.#adapter.executor,
+        output: turn.output,
+        usage: turn.usage,
       }
     })
   }
@@ -630,9 +628,9 @@ export class CodexSdk {
     workingDirectory = this.#cwd
   ): Promise<DesktopDocumentAssistantResult> {
     if (this.#active.has(request.operationId)) {
-      throw new CodexSdkError(
+      throw new AiProviderError(
         'invalid_request',
-        'The Codex operation ID is already active.'
+        'The AI operation ID is already active.'
       )
     }
     const activeThreadOperation =
@@ -640,9 +638,9 @@ export class CodexSdk {
         ? undefined
         : this.#activeThreads.get(request.threadId)
     if (activeThreadOperation !== undefined) {
-      throw new CodexSdkError(
+      throw new AiProviderError(
         'invalid_request',
-        'The Codex thread already has an active turn.',
+        'The AI thread already has an active turn.',
         `Active operation: ${activeThreadOperation}`
       )
     }
@@ -651,37 +649,38 @@ export class CodexSdk {
     }
     try {
       return await this.#runOperation(request.operationId, async (signal) => {
-        const options = restrictedThreadOptions(workingDirectory)
-        const thread =
-          request.threadId === undefined
-            ? this.#codex.startThread(options)
-            : this.#codex.resumeThread(request.threadId, options)
-        const turn = await thread.run(assistantPrompt(request), {
+        const turn = await this.#adapter.runTurn({
           outputSchema: documentAssistantOutputSchema,
+          prompt: assistantPrompt(request),
           signal,
+          ...(request.threadId === undefined
+            ? {}
+            : { threadId: request.threadId }),
+          ...(workingDirectory === undefined ? {} : { workingDirectory }),
         })
         const response = await decodeAssistantResponse(
-          jsonOutput(turn.finalResponse)
+          turn.output,
+          this.#adapter.provider
         )
         validateDocumentPatches(
           request.document,
           response.patches,
           request.protectedPaths
         )
-        const threadId = thread.id
+        const threadId = turn.threadId
         if (
           threadId === null ||
-          !Schema.is(DesktopCodexThreadIdSchema)(threadId)
+          !Schema.is(DesktopAiThreadIdSchema)(threadId)
         ) {
-          throw new CodexSdkError(
-            'codex_output_invalid',
-            'Codex completed without a valid thread ID.'
+          throw new AiProviderError(
+            'ai_output_invalid',
+            `${aiProviderDisplayName(this.#adapter.provider)} completed without a valid thread ID.`
           )
         }
         if (request.threadId !== undefined && threadId !== request.threadId) {
-          throw new CodexSdkError(
-            'codex_output_invalid',
-            'Codex resumed a different thread than the one requested.'
+          throw new AiProviderError(
+            'ai_output_invalid',
+            `${aiProviderDisplayName(this.#adapter.provider)} resumed a different thread than the one requested.`
           )
         }
         return {
@@ -689,7 +688,7 @@ export class CodexSdk {
           operationId: request.operationId,
           response,
           threadId,
-          usage: tokenUsage(turn.usage),
+          usage: turn.usage,
         }
       })
     } finally {

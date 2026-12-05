@@ -5,7 +5,7 @@
   "main": "dist/main.mjs",
   "scripts": {
     "build": "nx run application-registry-desktop:build",
-    "electron:run": "electron .",
+    "electron:run": "bun run scripts/start.ts",
     "package:windows": "nx run application-registry-desktop:package:windows",
     "start": "nx run application-registry-desktop:start",
     "start:windows:wsl": "nx run application-registry-desktop:start:windows:wsl"

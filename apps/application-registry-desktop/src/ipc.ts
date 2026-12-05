@@ -9,10 +9,10 @@ export class DesktopIpcRequestError extends Schema.TaggedErrorClass<DesktopIpcRe
 ) {}
 
 export const desktopIpc = {
-  codexAssist: 'cv-desktop:codex:assist',
-  codexCancel: 'cv-desktop:codex:cancel',
-  codexGenerate: 'cv-desktop:codex:generate',
-  codexStatus: 'cv-desktop:codex:status',
+  aiAssist: 'cv-desktop:ai:assist',
+  aiCancel: 'cv-desktop:ai:cancel',
+  aiGenerate: 'cv-desktop:ai:generate',
+  aiStatus: 'cv-desktop:ai:status',
   networkFetch: 'cv-desktop:network:fetch',
   registryConfigure: 'cv-desktop:registry:configure',
   registryStatus: 'cv-desktop:registry:status',

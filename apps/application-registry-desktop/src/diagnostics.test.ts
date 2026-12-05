@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
-import { CodexSdkError } from './codex/sdk'
+import { AiProviderError } from './ai/shared'
 import { describeCause } from './diagnostics'
 
 describe('desktop diagnostics', () => {
   test('preserves tagged error codes and provider details', () => {
-    const cause = new CodexSdkError(
+    const cause = new AiProviderError(
       'invalid_request',
       'Codex rejected the structured-output schema.',
       'Invalid schema for response_format: allOf is not permitted.'
@@ -15,7 +15,7 @@ describe('desktop diagnostics', () => {
       code: 'invalid_request',
       details: 'Invalid schema for response_format: allOf is not permitted.',
       message: 'Codex rejected the structured-output schema.',
-      tag: 'CodexSdkError',
+      tag: 'AiProviderError',
     })
   })
 })
