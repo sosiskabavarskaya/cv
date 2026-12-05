@@ -102,7 +102,7 @@ const artifact: PreparationArtifact = {
 }
 
 describe('workflow review binding', () => {
-  test('accepts the candidate, human edits, and run-bound Codex refinements with identical pins', () => {
+  test('accepts the candidate, human edits, and run-bound AI refinements with identical pins', () => {
     expect(isRevisionBoundToPreparationArtifact(artifact, result)).toBe(true)
     expect(
       isRevisionBoundToPreparationArtifact(artifact, {

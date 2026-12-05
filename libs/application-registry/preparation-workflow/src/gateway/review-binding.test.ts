@@ -166,7 +166,7 @@ describe('server-backed workflow approval binding', () => {
     expect(error.message).toContain('currently approved head')
   })
 
-  test('accepts only Codex adjustments bound to the candidate run', async () => {
+  test('accepts only AI adjustments bound to the candidate run', async () => {
     const adjusted: ContentRevision = {
       ...humanRevision('revision-adjusted', candidateRevision),
       operationId: 'run-1:refinement:operation-1',
@@ -213,7 +213,7 @@ describe('server-backed workflow approval binding', () => {
       ).pipe(Effect.flip)
     )
 
-    expect(nonHumanError.message).toContain('trusted Codex refinement')
+    expect(nonHumanError.message).toContain('trusted AI refinement')
     expect(pinError.message).toContain('contract or provenance pins')
   })
 
@@ -234,7 +234,7 @@ describe('server-backed workflow approval binding', () => {
     )
 
     expect(error.message).toContain(`Revision ${otherAi.id}`)
-    expect(error.message).toContain('trusted Codex refinement')
+    expect(error.message).toContain('trusted AI refinement')
   })
 
   test('bounds the number of accepted review descendants', async () => {

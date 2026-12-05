@@ -46,7 +46,7 @@ export const hasCandidatePins = (
 /**
  * Verifies a selected head against a fresh registry entry and its immutable
  * revision metadata. A reviewer may select the generated candidate itself or
- * a short chain of human edits and workflow-bound Codex refinements descended
+ * a short chain of human edits and workflow-bound AI refinements descended
  * directly from that candidate.
  */
 export const verifyRevisionSelectionBinding = (
@@ -140,7 +140,7 @@ export const verifyRevisionSelectionBinding = (
       if (!isTrustedReviewDescendant(candidateRevision, current)) {
         return yield* Effect.fail(
           reviewBindingError(
-            `Revision ${current.id} is not a human edit or a trusted Codex refinement of the workflow candidate.`
+            `Revision ${current.id} is not a human edit or a trusted AI refinement of the workflow candidate.`
           )
         )
       }
