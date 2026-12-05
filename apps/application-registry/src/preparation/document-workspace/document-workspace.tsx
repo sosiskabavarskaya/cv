@@ -160,7 +160,7 @@ const AssistantMessage = ({
 
 const AssistantAssessmentSkeleton = () => (
   <div
-    aria-label="Codex is assessing the draft"
+    aria-label="AI assistant is assessing the draft"
     className="grid gap-3 px-4 py-5"
     role="status"
   >
@@ -203,7 +203,7 @@ const AssistantRail = ({
 
   return (
     <aside
-      aria-label={translate('Document view and Codex')}
+      aria-label={translate('Document view and AI assistant')}
       className="flex min-h-0 w-80 shrink-0 flex-col border-l border-border bg-card xl:w-96"
     >
       <div className="border-b border-border p-3">
@@ -240,7 +240,7 @@ const AssistantRail = ({
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <MessageSquareText className="size-4" />
         <h2 className="text-sm font-medium">
-          <UiText message={'Codex review'} />
+          <UiText message={'AI review'} />
         </h2>
       </div>
 
@@ -256,7 +256,7 @@ const AssistantRail = ({
         ) : (
           <div className="px-4 py-5 text-sm/6 text-muted-foreground">
             {assistant.unavailableReason ??
-              'Codex is unavailable for this document.'}
+              'AI assistant is unavailable for this document.'}
           </div>
         )}
       </div>
@@ -270,7 +270,7 @@ const AssistantRail = ({
       >
         <div className="rounded-xl border border-border bg-background p-2 shadow-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25">
           <Textarea
-            aria-label={translate('Message Codex')}
+            aria-label={translate('Message AI assistant')}
             className="field-sizing-content min-h-16 max-h-48 resize-none border-0 bg-transparent p-1 shadow-none focus-visible:border-transparent focus-visible:ring-0"
             disabled={disabled || !assistant.available || assistant.pending}
             placeholder={

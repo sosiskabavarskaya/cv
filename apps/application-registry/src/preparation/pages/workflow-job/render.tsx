@@ -70,7 +70,7 @@ const artifactSummary = (
 ): WorkflowArtifactSummary | null => {
   if (artifact.candidate === null) return null
   return {
-    codexCalls: artifact.candidate.candidate.metadata.length,
+    aiCalls: artifact.candidate.candidate.metadata.length,
     revisionNumber: artifact.candidate.result.revision.revisionNumber,
     tokens: artifact.candidate.candidate.metadata.reduce(
       (total, item) => total + (item.usage.totalTokens ?? 0),

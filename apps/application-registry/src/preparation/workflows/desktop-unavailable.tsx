@@ -9,7 +9,7 @@ export const WorkflowDesktopUnavailable = () => (
   <WorkflowPage>
     <WorkflowPageHeader
       title="AI workflows"
-      description="Parallel preparation uses the native Codex installation available to the desktop registry."
+      description="Parallel preparation uses the local AI runtime available to the desktop registry."
     />
     <Alert>
       <Sparkles />

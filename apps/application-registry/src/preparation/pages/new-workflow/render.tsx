@@ -27,7 +27,7 @@ import {
   batchPreparationStepAtom,
   batchPreparationValidationAtom,
 } from '@/preparation/batch/atoms'
-import { LocalCodex } from '@/preparation/components/local-codex'
+import { LocalAi } from '@/preparation/components/local-ai'
 import {
   type ActiveCvGenerationGuidance,
   activeCvGenerationGuidanceAtom,
@@ -234,7 +234,7 @@ const NewWorkflowController = ({
               role: existingApplication.application.role,
             }
       }
-      executionEnvironment={<LocalCodex variant="compact" />}
+      executionEnvironment={<LocalAi variant="compact" />}
       form={form}
       guidancePanel={guidancePanel}
       guidanceReady={documentsReady}

@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test'
-import type { DesktopCodexBridge } from '@cv/application-registry-desktop-contract'
+import type { DesktopAiBridge } from '@cv/application-registry-desktop-contract'
 import { Effect, Fiber } from 'effect'
 
 import { makeDesktopStructuredGeneration } from './structured-generation'
@@ -9,9 +9,7 @@ const request = {
   prompt: 'Return JSON.',
 } as const
 
-const bridge = (
-  overrides: Partial<DesktopCodexBridge> = {}
-): DesktopCodexBridge => ({
+const bridge = (overrides: Partial<DesktopAiBridge> = {}): DesktopAiBridge => ({
   assist: async () => ({
     error: {
       code: 'invalid_request',
@@ -23,6 +21,7 @@ const bridge = (
   generate: async () => ({
     ok: true,
     value: {
+      executor: 'antigravity-local',
       output: { value: 42 },
       usage: { inputTokens: 3, outputTokens: 2, totalTokens: 5 },
     },
@@ -31,21 +30,24 @@ const bridge = (
     ok: true,
     value: {
       available: true,
+      effort: null,
       executable: null,
-      message: 'Codex is available.',
+      message: 'Antigravity is available.',
+      model: null,
+      provider: 'antigravity',
     },
   }),
   ...overrides,
 })
 
 describe('desktop structured generation', () => {
-  test('adapts the Codex bridge to the workflow generation port', async () => {
+  test('adapts the desktop AI bridge to the workflow generation port', async () => {
     const generation = makeDesktopStructuredGeneration(bridge())
 
     const result = await Effect.runPromise(generation.generate(request))
 
     expect(result).toEqual({
-      executor: 'codex-local',
+      executor: 'antigravity-local',
       output: { value: 42 },
       usage: { inputTokens: 3, outputTokens: 2, totalTokens: 5 },
     })
@@ -56,8 +58,8 @@ describe('desktop structured generation', () => {
       bridge({
         generate: async () => ({
           error: {
-            code: 'codex_not_authenticated',
-            message: 'Codex is signed out.',
+            code: 'ai_not_authenticated',
+            message: 'AI provider is signed out.',
             status: 401,
           },
           ok: false,
@@ -72,11 +74,11 @@ describe('desktop structured generation', () => {
     expect(error).toMatchObject({
       _tag: 'StructuredGenerationError',
       kind: 'authentication',
-      message: 'Codex is signed out.',
+      message: 'AI provider is signed out.',
     })
   })
 
-  test('cancels the Codex operation when its Effect is interrupted', async () => {
+  test('cancels the AI operation when its Effect is interrupted', async () => {
     let started: (() => void) | undefined
     const generationStarted = new Promise<void>((resolve) => {
       started = resolve

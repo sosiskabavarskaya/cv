@@ -1,3 +1,4 @@
+import type { DesktopAiStatus } from '@cv/application-registry-desktop-contract'
 import {
   Alert,
   AlertDescription,
@@ -12,36 +13,55 @@ import {
 import { CircleAlert, Laptop, LoaderCircle, Sparkles } from 'lucide-react'
 import * as React from 'react'
 import { desktopBridge } from '@/host/desktop'
-import { UiText } from '@/locale/ui-locale'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
-export type LocalCodexProps = {
+export type LocalAiProps = {
   readonly variant?: 'card' | 'compact'
 }
 
-type CodexState =
+type AiState =
   | { readonly kind: 'checking' }
-  | { readonly kind: 'ready'; readonly message: string }
-  | { readonly error: string; readonly kind: 'unavailable' }
+  | { readonly kind: 'ready'; readonly status: DesktopAiStatus }
+  | {
+      readonly error: string
+      readonly kind: 'unavailable'
+      readonly status?: DesktopAiStatus
+    }
 
-export const LocalCodex = ({ variant = 'card' }: LocalCodexProps) => {
+const providerLabel = (status?: DesktopAiStatus): string => {
+  if (status === undefined) return 'Local AI'
+  const name = status.provider === 'antigravity' ? 'Antigravity' : 'Codex'
+  const details = [
+    status.model,
+    status.effort === null ? null : `effort: ${status.effort}`,
+  ].filter((part): part is string => part !== null)
+  return details.length === 0 ? name : `${name} · ${details.join(' · ')}`
+}
+
+export const LocalAi = ({ variant = 'card' }: LocalAiProps) => {
+  const translate = useUiTranslation()
   const bridge = desktopBridge()
   const [attempt, setAttempt] = React.useState(0)
-  const [state, setState] = React.useState<CodexState>({ kind: 'checking' })
+  const [state, setState] = React.useState<AiState>({ kind: 'checking' })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the attempt counter intentionally retries the host request.
   React.useEffect(() => {
     if (bridge === null) return
     let active = true
-    void bridge.codex
+    void bridge.ai
       .status()
       .then((result) => {
         if (!active) return
         if (!result.ok) {
           setState({ error: result.error.message, kind: 'unavailable' })
         } else if (!result.value.available) {
-          setState({ error: result.value.message, kind: 'unavailable' })
+          setState({
+            error: result.value.message,
+            kind: 'unavailable',
+            status: result.value,
+          })
         } else {
-          setState({ kind: 'ready', message: result.value.message })
+          setState({ kind: 'ready', status: result.value })
         }
       })
       .catch((error: unknown) => {
@@ -83,17 +103,17 @@ export const LocalCodex = ({ variant = 'card' }: LocalCodexProps) => {
     state.kind === 'checking' ? (
       <span className="flex items-center gap-2">
         <LoaderCircle className="size-4 animate-spin" />
-        <UiText message={'Checking the packaged Codex runtime…'} />
+        <UiText message={'Checking the local AI runtime…'} />
       </span>
     ) : state.kind === 'unavailable' ? (
       <span className="grid gap-3">
         <span>{state.error}</span>
         <Button className="w-fit" onClick={retry} size="sm" type="button">
-          <UiText message={'Retry Codex check'} />
+          <UiText message={'Retry AI check'} />
         </Button>
       </span>
     ) : (
-      state.message
+      state.status.message
     )
 
   if (variant === 'compact') {
@@ -102,10 +122,14 @@ export const LocalCodex = ({ variant = 'card' }: LocalCodexProps) => {
         {state.kind === 'unavailable' ? <CircleAlert /> : <Laptop />}
         <AlertTitle>
           {state.kind === 'ready'
-            ? 'Local Codex ready'
+            ? `${translate('Local AI ready')} (${providerLabel(state.status)})`
             : state.kind === 'checking'
-              ? 'Checking local Codex'
-              : 'Local Codex unavailable'}
+              ? translate('Checking local AI')
+              : `${translate('Local AI unavailable')}${
+                  state.status === undefined
+                    ? ''
+                    : ` (${providerLabel(state.status)})`
+                }`}
         </AlertTitle>
         <AlertDescription>{content}</AlertDescription>
       </Alert>
@@ -117,12 +141,12 @@ export const LocalCodex = ({ variant = 'card' }: LocalCodexProps) => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Laptop className="size-4" />
-          <UiText message={'Local Codex'} />
+          <UiText message={'Local AI'} />
         </CardTitle>
         <CardDescription>
           <UiText
             message={
-              'Uses the Codex runtime packaged with this app and the ChatGPT sign-in already stored for this Windows account.'
+              'Uses the local AI runtime configured for this desktop app (Codex or Antigravity) and its native account sign-in.'
             }
           />
         </CardDescription>

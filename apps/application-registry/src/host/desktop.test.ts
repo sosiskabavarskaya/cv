@@ -20,7 +20,7 @@ const unavailable = {
 
 const installBridge = (networkFetch: DesktopHostBridge['network']['fetch']) => {
   const bridge: DesktopHostBridge = {
-    codex: {
+    ai: {
       assist: async () => unavailable,
       cancel: async () => ({ ok: true, value: undefined }),
       generate: async () => unavailable,

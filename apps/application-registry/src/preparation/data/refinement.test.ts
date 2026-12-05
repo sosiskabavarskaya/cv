@@ -187,7 +187,7 @@ const execute = (
     )
   )
 
-describe('preparation Codex refinement', () => {
+describe('preparation AI refinement', () => {
   test('appends a schema-valid immutable cover-letter revision', async () => {
     const contentEntry = entry('cover_letter')
     const requests: Array<StructuredGenerationRequest> = []

@@ -104,7 +104,7 @@ describe('WorkflowJobScreen', () => {
             {
               artifact: cvArtifact,
               summary: {
-                codexCalls: 3,
+                aiCalls: 3,
                 revisionNumber: 2,
                 tokens: 1_200,
               },

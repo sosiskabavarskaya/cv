@@ -38,7 +38,7 @@ URL вакансии → snapshot → анализ и evidence plan → CV → c
 flowchart LR
   Web["Registry web: React"] -->|"bearer /api/registry"| API["Registry API: Bun"]
   Desktop["Registry desktop: Electron + общий React UI"] -->|"bearer /api/registry"| API
-  Desktop -->|"preload bridge → main process"| Codex["Локальный Codex SDK/runtime"]
+  Desktop -->|"preload bridge → main process"| LocalAI["Локальный AI runtime (Codex / Antigravity)"]
   API --> PG["PostgreSQL"]
   API --> S3["MinIO: facts и objects"]
   API -->|"domain events"| NATS["NATS JetStream"]
@@ -54,8 +54,8 @@ flowchart LR
   API -->|"analytics read"| CF
 ```
 
-Стрелки показывают основные взаимодействия, а не общую транзакцию. Генерация
-через Codex не проходит через API сервера. Public CV renderer не подключается
+Стрелки показывают основные взаимодействия, а не общую транзакцию. Локальная
+AI-генерация не проходит через API сервера. Public CV renderer не подключается
 к PostgreSQL/MinIO и не получает management bearer token.
 
 ### Runtime applications
@@ -63,7 +63,7 @@ flowchart LR
 | Путь | Ответственность | Runtime |
 | --- | --- | --- |
 | `apps/application-registry` | Вакансии, документы, reviewed facts, workflows UI, публикация и аналитика | React 19, Vite, React Router; production static Nginx |
-| `apps/application-registry-desktop` | Native host, credentials, IPC, schema-constrained генерация и assistant | Electron, Codex SDK |
+| `apps/application-registry-desktop` | Native host, credentials, IPC, schema-constrained генерация и assistant | Electron, Codex SDK / Antigravity CLI (`agy`) |
 | `apps/application-registry-api` | Общий HTTP API, auth/CORS, facts publication, capability resolvers, composition Layers | Bun, Effect HTTP |
 | `apps/cv` | Public CV, private preview, отдельный A4 route и health | Next.js App Router; production standalone Node |
 | `apps/application-registry-pdf-worker` | Consumer PDF events; PostgreSQL/S3 adapters и Chromium CDP adapter | Node, Effect, Playwright |
@@ -272,13 +272,18 @@ links в соответствующих разделах и сохраняет e
 ограничивают выбираемые IDs и структуру; семантическая достоверность прозы
 по-прежнему требует проверки человеком.
 
-Main process запускает schema-constrained turns через закреплённый Codex SDK.
-Его restricted options запрещают web search и доступ к сети для инструментов,
-используют read-only sandbox и `approvalPolicy: never`. Это ограничения работы
-агента с инструментами, а не утверждение об офлайн-генерации: модель требует
-своего backend. Credentials/model settings берутся из нативной установки Codex.
-Встроенный document assistant может продолжать свой SDK thread; pipeline
-одноразовой генерации создаёт новый thread.
+Main process запускает schema-constrained turns через выбранный локальный
+AI-провайдер (`CV_AI_PROVIDER=codex|antigravity`, опционально `CV_AI_MODEL` и
+`CV_AI_EFFORT`). Для Codex используется `@openai/codex-sdk` с restricted
+options (`sandboxMode: read-only`, без сети и web search, `approvalPolicy: never`).
+Для Antigravity запускается локальный `agy` CLI в headless-режиме
+(`--input-format stream-json`, `--output-format stream-json`, `--json-schema`,
+`--disable-slash-commands`, `--sandbox`).
+Это ограничения работы агента с инструментами, а не утверждение об офлайн-генерации:
+модель требует своего backend. Авторизация и дефолтные настройки берутся из
+нативной установки CLI. Встроенный document assistant может продолжать свой
+thread (`resumeThread` / `--conversation`); pipeline одноразовой генерации
+всегда начинает новую сессию.
 
 ### Владельцы состояния подготовки
 

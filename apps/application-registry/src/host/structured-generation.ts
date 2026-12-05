@@ -6,8 +6,8 @@ import {
   type StructuredGenerationShape,
 } from '@cv/application-preparation-workflow'
 import type {
+  DesktopAiBridge,
   DesktopBridgeError,
-  DesktopCodexBridge,
 } from '@cv/application-registry-desktop-contract'
 import { Effect, Layer, Match } from 'effect'
 
@@ -15,20 +15,20 @@ import { desktopBridge } from './desktop'
 
 const errorKind = (error: DesktopBridgeError): StructuredGenerationErrorKind =>
   Match.value(error.code).pipe(
-    Match.when('codex_cancelled', () => 'cancelled' as const),
-    Match.when('codex_not_authenticated', () => 'authentication' as const),
-    Match.when('codex_rate_limited', () => 'rate-limited' as const),
-    Match.when('codex_output_invalid', () => 'invalid-output' as const),
+    Match.when('ai_cancelled', () => 'cancelled' as const),
+    Match.when('ai_not_authenticated', () => 'authentication' as const),
+    Match.when('ai_rate_limited', () => 'rate-limited' as const),
+    Match.when('ai_output_invalid', () => 'invalid-output' as const),
     Match.whenOr(
       'configuration_invalid',
       'invalid_request',
       () => 'invalid-request' as const
     ),
     Match.whenOr(
-      'codex_model_unavailable',
-      'codex_not_available',
-      'codex_startup_failed',
-      'codex_state_initialization_failed',
+      'ai_model_unavailable',
+      'ai_not_available',
+      'ai_startup_failed',
+      'ai_state_initialization_failed',
       'encryption_unavailable',
       'registry_not_configured',
       'registry_unauthorized',
@@ -36,7 +36,7 @@ const errorKind = (error: DesktopBridgeError): StructuredGenerationErrorKind =>
       () => 'unavailable' as const
     ),
     Match.whenOr(
-      'codex_generation_failed',
+      'ai_generation_failed',
       'network_failed',
       'settings_io_failed',
       () => 'failed' as const
@@ -56,12 +56,12 @@ const transportError = (cause: unknown) =>
   new StructuredGenerationError({
     cause,
     kind: 'failed',
-    message: 'The Electron Codex bridge did not answer.',
+    message: 'The desktop AI bridge did not answer.',
     retryAfterSeconds: null,
   })
 
 export const makeDesktopStructuredGeneration = (
-  bridge: DesktopCodexBridge
+  bridge: DesktopAiBridge
 ): StructuredGenerationShape => ({
   generate: Effect.fn('StructuredGeneration.Desktop.generate')(function* (
     request: StructuredGenerationRequest
@@ -88,7 +88,7 @@ export const makeDesktopStructuredGeneration = (
     })
     if (!result.ok) return yield* Effect.fail(generationError(result.error))
     return {
-      executor: 'codex-local',
+      executor: result.value.executor,
       output: result.value.output,
       usage: result.value.usage,
     }
@@ -120,6 +120,6 @@ export const hostStructuredGenerationLayer = () => {
       ? unavailableStructuredGeneration(
           'Structured generation is available in the local Registry desktop app.'
         )
-      : makeDesktopStructuredGeneration(bridge.codex)
+      : makeDesktopStructuredGeneration(bridge.ai)
   )
 }

@@ -142,26 +142,40 @@ docker compose run --rm --no-deps \
 
 Браузерная панель позволяет вести вакансии и вручную редактировать документы,
 но ИИ-команды в ней отключены. Генерация работает в нативном Electron-клиенте
-через локальную установку Codex. Docker не получает авторизацию Codex и не
-запускает Electron.
+через локальный AI-провайдер (**Antigravity (`agy`)** или **Codex**). Docker не
+получает авторизацию CLI и не запускает Electron.
+
+Настройки ИИ можно задать в корневом `.env` или передать переменными окружения
+перед запуском (переменные shell имеют приоритет над `.env`):
+
+```env
+CV_AI_PROVIDER=antigravity   # antigravity | codex (по умолчанию codex)
+CV_AI_MODEL=                 # опционально; список моделей: agy models
+CV_AI_EFFORT=                # antigravity: low|medium|high|xhigh|max; codex: minimal|low|medium|high|xhigh
+CV_AGY_EXECUTABLE=           # опционально, если agy не в PATH и не в ~/.gemini/bin/agy
+CV_AI_TIMEOUT=               # опционально для agy, например 10m
+```
 
 Для desktop нужны Node.js из `.node-version` и Bun 1.3.13 на компьютере.
 Из корня проекта, в графической сессии:
 
 ```bash
 bun install --frozen-lockfile
-codex login status
-# Если вход ещё не выполнен:
+# Войдите в выбранный CLI:
+# для Antigravity:
+agy
+# или для Codex:
 codex login
 
 CV_LOCAL_DEVELOPMENT=1 \
 VITE_CV_WEB_ORIGIN=http://localhost:4381 \
-REGISTRY_API_URL=http://localhost:3001 \
-REGISTRY_API_TOKEN=cv-local-registry-token \
+CV_AI_PROVIDER=antigravity \
   bunx nx run application-registry-desktop:start
 ```
 
-Подставьте порты и токен из `.env`. `CV_LOCAL_DEVELOPMENT=1` разрешает
+При запуске через `application-registry-desktop:start` переменные `REGISTRY_API_URL`,
+`REGISTRY_API_TOKEN` и `CV_AI_*` автоматически подхватываются из корневого `.env`
+(если не переопределены в командной строке). `CV_LOCAL_DEVELOPMENT=1` разрешает
 loopback HTTP origin для всей локальной цепочки: предварительной web-сборки
 и desktop renderer. Без флага сборки сохраняют требование HTTPS. Флаг и origins
 учитываются в Nx cache; при смене окружения запустите сборку заново.
@@ -174,9 +188,10 @@ VITE_CV_WEB_ORIGIN=http://localhost:4381 \
   bunx nx run application-registry-desktop:start:windows:wsl
 ```
 
-В этом случае войдите в Codex в Windows и укажите API origin и токен в форме
-Electron. Приложение использует Windows-профиль Codex. См. также
-[README desktop-клиента](../../apps/application-registry-desktop/README.md).
+В этом случае войдите в выбранный CLI (`agy` или `codex`) в Windows и укажите
+API origin и токен в форме Electron. Переменные `CV_AI_PROVIDER`, `CV_AI_MODEL`,
+`CV_AI_EFFORT` и `CV_AI_TIMEOUT` из `.env` или shell пробрасываются в Windows-процесс.
+См. также [README desktop-клиента](../../apps/application-registry-desktop/README.md).
 
 Порядок работы:
 

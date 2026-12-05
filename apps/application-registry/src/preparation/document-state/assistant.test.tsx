@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import type {
+  DesktopAiBridge,
   DesktopBridgeResult,
-  DesktopCodexBridge,
   DesktopDocumentAssistantRequest,
   DesktopDocumentAssistantResult,
   DesktopHostBridge,
@@ -67,7 +67,7 @@ const unavailable = {
   ok: false as const,
 }
 
-const installBridge = (assistImplementation: DesktopCodexBridge['assist']) => {
+const installBridge = (assistImplementation: DesktopAiBridge['assist']) => {
   const assist = mock(assistImplementation)
   const cancel = mock(async (_operationId: string) => ({
     ok: true as const,
@@ -77,12 +77,15 @@ const installBridge = (assistImplementation: DesktopCodexBridge['assist']) => {
     ok: true as const,
     value: {
       available: true,
+      effort: null,
       executable: null,
-      message: 'Codex is available.',
+      message: 'AI runtime is available.',
+      model: null,
+      provider: 'antigravity' as const,
     },
   }))
   const bridge = {
-    codex: {
+    ai: {
       assist,
       cancel,
       generate: async () => unavailable,
