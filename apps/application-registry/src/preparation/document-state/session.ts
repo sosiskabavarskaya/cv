@@ -608,7 +608,7 @@ const makeTypedSession = <
             )
             proposed = next.snapshot
           }
-          yield* apply(patches, 'Apply Codex changes')
+          yield* apply(patches, 'Apply AI changes')
           return yield* Effect.void
         }
       ),

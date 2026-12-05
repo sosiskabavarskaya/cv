@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { Schema } from 'effect'
 
 import {
-  DesktopCodexGenerationRequestSchema,
+  DesktopAiGenerationRequestSchema,
+  DesktopAiProviderSchema,
   DesktopDocumentAssistantRequestSchema,
   DesktopDocumentAssistantResultSchema,
   DesktopFetchRequestSchema,
@@ -12,9 +13,15 @@ import {
 } from './index'
 
 describe('desktop IPC schemas', () => {
-  test('accepts a valid structured Codex generation request', () => {
+  test('accepts supported AI providers', () => {
+    expect(Schema.is(DesktopAiProviderSchema)('codex')).toBe(true)
+    expect(Schema.is(DesktopAiProviderSchema)('antigravity')).toBe(true)
+    expect(Schema.is(DesktopAiProviderSchema)('unknown')).toBe(false)
+  })
+
+  test('accepts a valid structured AI generation request', () => {
     expect(
-      Schema.is(DesktopCodexGenerationRequestSchema)({
+      Schema.is(DesktopAiGenerationRequestSchema)({
         operationId: 'operation-1',
         outputSchema: { type: 'object' },
         prompt: 'Return JSON.',
@@ -119,7 +126,7 @@ describe('desktop IPC schemas', () => {
 
   test('rejects malformed IPC values before they reach capabilities', () => {
     expect(
-      Schema.is(DesktopCodexGenerationRequestSchema)({
+      Schema.is(DesktopAiGenerationRequestSchema)({
         operationId: '',
         outputSchema: [],
         prompt: 'Return JSON.',

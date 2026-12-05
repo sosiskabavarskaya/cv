@@ -128,20 +128,23 @@ describe('DocumentWorkspace', () => {
     const onSend = mock(() => undefined)
     const view = renderWorkspace(onSend)
 
-    fireEvent.change(view.getByLabelText('Message Codex'), {
+    fireEvent.change(view.getByLabelText('Message AI assistant'), {
       target: { value: 'Tighten the opening.' },
     })
     fireEvent.click(view.getByRole('button', { name: 'Send message' }))
 
     expect(onSend).toHaveBeenCalledWith('Tighten the opening.')
-    expect(view.getByLabelText('Message Codex')).toHaveProperty('value', '')
+    expect(view.getByLabelText('Message AI assistant')).toHaveProperty(
+      'value',
+      ''
+    )
   })
 
-  test('locks Codex interactions while the document is read-only', () => {
+  test('locks AI assistant interactions while the document is read-only', () => {
     const onSend = mock(() => undefined)
     const view = renderWorkspace(onSend, true)
 
-    expect(view.getByLabelText('Message Codex')).toHaveProperty(
+    expect(view.getByLabelText('Message AI assistant')).toHaveProperty(
       'disabled',
       true
     )

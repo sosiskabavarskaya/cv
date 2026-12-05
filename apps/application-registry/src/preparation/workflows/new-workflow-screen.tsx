@@ -694,7 +694,7 @@ export const NewWorkflowScreen = ({
                       <dd className="mt-1 font-medium">
                         {targetCount * artifactsPerTarget} artifact
                         {targetCount * artifactsPerTarget === 1 ? '' : 's'} · up
-                        to 2 Codex calls concurrently
+                        to 2 AI calls concurrently
                       </dd>
                     </div>
                   </dl>
@@ -760,7 +760,7 @@ export const NewWorkflowScreen = ({
                     ready
                     label={translate('Native runtime')}
                     description={translate(
-                      'Codex will run locally with bounded concurrency'
+                      'AI will run locally with bounded concurrency'
                     )}
                   />
                 </CardContent>

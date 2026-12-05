@@ -92,7 +92,7 @@ describe('NewWorkflowScreen', () => {
 
     expect(view.getByText('Cover letter', { selector: 'dd' })).toBeTruthy()
     expect(
-      view.getByText('1 artifact · up to 2 Codex calls concurrently')
+      view.getByText('1 artifact · up to 2 AI calls concurrently')
     ).toBeTruthy()
     expect(view.queryByText('Tailored CV + cover letter')).toBeNull()
   })

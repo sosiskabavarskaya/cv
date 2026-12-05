@@ -1,7 +1,7 @@
 import type {
+  DesktopAiStatus,
   DesktopBridgeError,
   DesktopBridgeResult,
-  DesktopCodexStatus,
   DesktopDocumentAssistantResult,
 } from '@cv/application-registry-desktop-contract'
 import { useAtomSet, useAtomValue } from '@effect/atom-react'
@@ -132,7 +132,7 @@ export interface DocumentAssistantView {
     DocumentAssistantActionError
   >
   readonly status: AsyncResult.AsyncResult<
-    DesktopCodexStatus,
+    DesktopAiStatus,
     DocumentAssistantError
   >
   readonly unavailableReason?: string
@@ -143,7 +143,7 @@ export interface DocumentAssistantAtoms
   readonly composer: Atom.Writable<string>
   readonly messages: Atom.Atom<ReadonlyArray<DocumentAssistantMessage>>
   readonly status: Atom.Atom<
-    AsyncResult.AsyncResult<DesktopCodexStatus, DocumentAssistantError>
+    AsyncResult.AsyncResult<DesktopAiStatus, DocumentAssistantError>
   >
   readonly assessment: Atom.Atom<
     AsyncResult.AsyncResult<void, DocumentAssistantActionError>
@@ -170,7 +170,7 @@ const bridgeResult = <A>(
         message:
           cause instanceof Error
             ? cause.message
-            : 'The desktop Codex bridge did not respond.',
+            : 'The desktop AI bridge did not respond.',
         operation,
       }),
   }).pipe(
@@ -248,7 +248,7 @@ const makeDocumentAssistantAtoms = (
     const operationId = activeOperationId
     return bridge === null || operationId === undefined
       ? Effect.void
-      : bridgeResult('cancel', () => bridge.codex.cancel(operationId)).pipe(
+      : bridgeResult('cancel', () => bridge.ai.cancel(operationId)).pipe(
           Effect.ignore
         )
   }
@@ -259,11 +259,11 @@ const makeDocumentAssistantAtoms = (
       return yield* bridge === null
         ? Effect.fail(
             new DocumentAssistantError({
-              message: 'Codex is available in the desktop app.',
+              message: 'AI assistant is available in the desktop app.',
               operation: 'status',
             })
           )
-        : bridgeResult('status', () => bridge.codex.status())
+        : bridgeResult('status', () => bridge.ai.status())
     })
   )
 
@@ -321,7 +321,7 @@ const makeDocumentAssistantAtoms = (
               content:
                 error instanceof Error
                   ? error.message
-                  : 'Codex could not complete this request.',
+                  : 'AI assistant could not complete this request.',
               createdAt: Date.now(),
               id: messageId(),
               role: 'assistant',
@@ -346,9 +346,9 @@ const makeDocumentAssistantAtoms = (
       if (bridge === null || !bridgeRequestStarted) {
         return Effect.void
       }
-      return bridgeResult('cancel', () =>
-        bridge.codex.cancel(operationId)
-      ).pipe(Effect.ignore)
+      return bridgeResult('cancel', () => bridge.ai.cancel(operationId)).pipe(
+        Effect.ignore
+      )
     })
 
     return Effect.gen(function* () {
@@ -365,7 +365,7 @@ const makeDocumentAssistantAtoms = (
       if (bridge === null) {
         return yield* Effect.fail(
           new DocumentAssistantError({
-            message: 'Codex is available in the desktop app.',
+            message: 'AI assistant is available in the desktop app.',
             operation: mode === 'assessment' ? 'assessment' : 'assist',
           })
         )
@@ -374,7 +374,7 @@ const makeDocumentAssistantAtoms = (
       if (currentConversation.active !== undefined) {
         return yield* Effect.fail(
           new DocumentAssistantError({
-            message: 'Codex is already working on this document.',
+            message: 'AI assistant is already working on this document.',
             operation: 'busy',
           })
         )
@@ -405,7 +405,7 @@ const makeDocumentAssistantAtoms = (
       const result: DesktopDocumentAssistantResult = yield* bridgeResult(
         mode === 'assessment' ? 'assessment' : 'assist',
         () =>
-          bridge.codex.assist({
+          bridge.ai.assist({
             checkpointId,
             ...(input.context === undefined ? {} : { context: input.context }),
             document: checkpoint.document as Schema.Json,
@@ -437,7 +437,7 @@ const makeDocumentAssistantAtoms = (
         return yield* Effect.fail(
           new DocumentAssistantError({
             message:
-              'Codex returned a response for a different document checkpoint.',
+              'AI assistant returned a response for a different document checkpoint.',
             operation: mode === 'assessment' ? 'assessment' : 'assist',
           })
         )
@@ -532,7 +532,7 @@ const makeDocumentAssistantAtoms = (
       return Effect.void
     }
     return bridgeResult('cancel', () =>
-      bridge.codex.cancel(active.operationId)
+      bridge.ai.cancel(active.operationId)
     ).pipe(Effect.asVoid)
   })
   const retryAssessment = Atom.fnSync<void>()((_input, get) => {
@@ -554,7 +554,10 @@ const makeDocumentAssistantAtoms = (
       ? statusResult.value.available
         ? undefined
         : statusResult.value.message
-      : resultFailureMessage(statusResult, 'Codex is unavailable right now.')
+      : resultFailureMessage(
+          statusResult,
+          'AI assistant is unavailable right now.'
+        )
 
     return {
       assessment: assessmentResult,
@@ -565,8 +568,8 @@ const makeDocumentAssistantAtoms = (
         currentConversation.active !== undefined || assessmentResult.waiting,
       placeholder:
         input.studio.kind === 'cv'
-          ? 'Ask Codex to tighten a section, emphasize relevant evidence, or explain a choice…'
-          : 'Ask Codex to revise the tone, opening, emphasis, or structure…',
+          ? 'Ask AI to tighten a section, emphasize relevant evidence, or explain a choice…'
+          : 'Ask AI to revise the tone, opening, emphasis, or structure…',
       sendResult,
       status: statusResult,
       ...(unavailableReason === undefined ? {} : { unavailableReason }),

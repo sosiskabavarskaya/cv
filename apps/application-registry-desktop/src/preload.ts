@@ -1,5 +1,5 @@
 import type {
-  DesktopCodexGenerationRequest,
+  DesktopAiGenerationRequest,
   DesktopDocumentAssistantRequest,
   DesktopFetchRequest,
   DesktopHostBridge,
@@ -9,14 +9,14 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { desktopIpc } from './ipc'
 
 const bridge: DesktopHostBridge = {
-  codex: {
+  ai: {
     assist: (request: DesktopDocumentAssistantRequest) =>
-      ipcRenderer.invoke(desktopIpc.codexAssist, request),
+      ipcRenderer.invoke(desktopIpc.aiAssist, request),
     cancel: (operationId) =>
-      ipcRenderer.invoke(desktopIpc.codexCancel, operationId),
-    generate: (request: DesktopCodexGenerationRequest) =>
-      ipcRenderer.invoke(desktopIpc.codexGenerate, request),
-    status: () => ipcRenderer.invoke(desktopIpc.codexStatus),
+      ipcRenderer.invoke(desktopIpc.aiCancel, operationId),
+    generate: (request: DesktopAiGenerationRequest) =>
+      ipcRenderer.invoke(desktopIpc.aiGenerate, request),
+    status: () => ipcRenderer.invoke(desktopIpc.aiStatus),
   },
   network: {
     fetch: (request: DesktopFetchRequest) =>

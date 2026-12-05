@@ -110,7 +110,12 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Changing connections reloads the app':
     'При смене подключения приложение перезагрузится',
   Checked: 'Проверено',
-  'Checking the packaged Codex runtime…': 'Проверяется локальная среда Codex…',
+  'AI assistant is assessing the draft': 'ИИ-ассистент проверяет черновик',
+  'AI review': 'Проверка ИИ',
+  'AI will run locally with bounded concurrency':
+    'ИИ выполняет ограниченное число параллельных запросов локально',
+  'Checking local AI': 'Проверка локального ИИ',
+  'Checking the local AI runtime…': 'Проверяется локальная среда ИИ…',
   'Choose dates': 'Выбрать даты',
   'Choose the Registry API used for authenticated application data.':
     'Выбери API реестра для доступа к вакансиям и документам.',
@@ -124,10 +129,6 @@ export const russianMessages: Readonly<Record<string, string>> = {
   Close: 'Закрыть',
   Closed: 'Закрыто',
   'Closed skip': 'Пропустить закрытую',
-  'Codex is assessing the draft': 'Codex проверяет черновик',
-  'Codex review': 'Проверка Codex',
-  'Codex will run locally with bounded concurrency':
-    'Codex выполняет ограниченное число параллельных запросов',
   Columns: 'Столбцы',
   Comfortable: 'Обычно',
   Compact: 'Компактно',
@@ -195,7 +196,7 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Document sources changed': 'Исходные данные документа изменились',
   'Document sources unavailable': 'Исходные данные документа недоступны',
   'Document unavailable': 'Документ недоступен',
-  'Document view and Codex': 'Документ и Codex',
+  'Document view and AI assistant': 'Документ и ИИ-ассистент',
   'Document workspace unavailable': 'Редактор документа недоступен',
   Documents: 'Документы',
   'Documents to generate': 'Документы для генерации',
@@ -314,7 +315,9 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Loading workflow job': 'Загрузка задания',
   'Loading workflow runtime…': 'Загрузка среды генерации…',
   'Loading…': 'Загрузка…',
-  'Local Codex': 'Локальный Codex',
+  'Local AI': 'Локальный ИИ',
+  'Local AI ready': 'Локальный ИИ готов',
+  'Local AI unavailable': 'Локальный ИИ недоступен',
   Locale: 'Язык',
   'Locale (optional)': 'Язык документа (необязательно)',
   Locales: 'Языки',
@@ -326,7 +329,7 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Managed by the environment': 'Задано переменными окружения',
   'Mark open': 'Отметить как открытое',
   Medium: 'Средний',
-  'Message Codex': 'Написать Codex',
+  'Message AI assistant': 'Написать ИИ-ассистенту',
   'Monitor every target independently. A slow or failed job does not block the rest of this batch.':
     'Следи за каждой вакансией отдельно. Если одно задание выполняется дольше или завершается ошибкой, остальные продолжат работу.',
   'Most-viewed applications': 'Вакансии с наибольшим числом просмотров',
@@ -390,8 +393,8 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Overall instruction': 'Общая инструкция',
   Overview: 'Обзор',
   'Page views': 'Просмотры страниц',
-  'Parallel preparation uses the native Codex installation available to the desktop registry.':
-    'Параллельная подготовка использует локальный Codex в настольном приложении.',
+  'Parallel preparation uses the local AI runtime available to the desktop registry.':
+    'Параллельная подготовка использует локальную среду ИИ в настольном приложении.',
   Pass: 'Пропустить',
   Paused: 'Приостановлено',
   Pending: 'В ожидании',
@@ -460,7 +463,7 @@ export const russianMessages: Readonly<Record<string, string>> = {
   'Resumes, cover letters, and supporting files stored with this application.':
     'Резюме, сопроводительные письма и материалы по этой вакансии.',
   Retry: 'Повторить',
-  'Retry Codex check': 'Повторить проверку Codex',
+  'Retry AI check': 'Повторить проверку ИИ',
   'Retry cover letter': 'Повторить сопроводительное письмо',
   'Run again': 'Запустить снова',
   'Retry failed': 'Повторить неудавшиеся',
@@ -613,8 +616,8 @@ export const russianMessages: Readonly<Record<string, string>> = {
     'Для каталога с несколькими языками или вложениями используй исходники cv-content.',
   'Use the document locale when it is known.':
     'Укажи язык документа, если он известен.',
-  'Uses the Codex runtime packaged with this app and the ChatGPT sign-in already stored for this Windows account.':
-    'Используется среда Codex из приложения и вход в ChatGPT для текущей учётной записи Windows.',
+  'Uses the local AI runtime configured for this desktop app (Codex or Antigravity) and its native account sign-in.':
+    'Используется настроенная локальная среда ИИ (Codex или Antigravity) и её системная авторизация.',
   'Using reviewed guidance from the active facts release':
     'Используются правила активного профиля',
   'Verify first': 'Сначала проверить',

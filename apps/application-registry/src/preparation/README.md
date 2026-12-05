@@ -15,8 +15,8 @@ another.
 
 React routes subscribe to job and artifact projections and issue commands
 through Effect Atom mutation values. Document state is scoped to the selected
-artifact and is never mirrored into route query parameters. Codex
-authentication and model configuration belong to the native Codex installation
+artifact and is never mirrored into route query parameters. Local AI provider
+authentication and model configuration belong to the native CLI installation
 and are not mirrored into React state.
 
 ## effect-state-tree development snapshot
@@ -112,14 +112,14 @@ Semantic CV and cover-letter editors render compact inline fields over that
 session. Save accepts an authoritative immutable revision while preserving
 edits made during the request. Approval stays bound to the selected stored
 revision. Route and window navigation are blocked while a draft is dirty, and
-terminal artifacts disable both manual and Codex edits.
+terminal artifacts disable both manual and AI edits.
 
 CV fields copied from reviewed facts remain visibly read-only. A reviewer can
 add experience, projects, skill groups, education, and additional details only
 through compact selectors backed by the pinned facts catalogue; authored
 headlines, summaries, highlights, and presentation text remain inline-editable.
 The same deterministic provenance policy validates manual mutations, atomic
-Codex patch batches, save callbacks, and the workflow approval boundary, which
+AI patch batches, save callbacks, and the workflow approval boundary, which
 reloads the exact selected revision before approving it.
 
 Editable reviews require the currently active facts release and job snapshot

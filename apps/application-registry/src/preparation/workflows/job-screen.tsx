@@ -53,7 +53,7 @@ import {
 } from './presentation'
 
 export type WorkflowArtifactSummary = {
-  readonly codexCalls: number
+  readonly aiCalls: number
   readonly revisionNumber: number
   readonly tokens: number
 }
@@ -455,7 +455,7 @@ export const WorkflowJobScreen = ({
                           <UiText message={'Calls'} />
                         </dt>
                         <dd className="mt-1 font-medium tabular-nums">
-                          {summary.codexCalls}
+                          {summary.aiCalls}
                         </dd>
                       </div>
                       <div>

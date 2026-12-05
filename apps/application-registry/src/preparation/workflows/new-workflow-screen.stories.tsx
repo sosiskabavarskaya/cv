@@ -26,9 +26,9 @@ const StoryExecutionEnvironment = () => (
     <div className="flex gap-3">
       <TerminalSquare className="mt-0.5 size-4 text-muted-foreground" />
       <div>
-        <p className="text-sm font-medium">Local Codex runtime</p>
+        <p className="text-sm font-medium">Local AI runtime</p>
         <p className="mt-1 text-xs/5 text-muted-foreground">
-          Three workflow jobs and two Codex calls may execute concurrently.
+          Three workflow jobs and two AI calls may execute concurrently.
         </p>
       </div>
     </div>

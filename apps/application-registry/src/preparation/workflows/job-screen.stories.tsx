@@ -127,7 +127,7 @@ export const NeedsReview: Story = {
     artifacts: parallelWorkflowJobs[1].artifacts.map((artifact) => ({
       artifact,
       summary: {
-        codexCalls: 8,
+        aiCalls: 8,
         revisionNumber: 3,
         tokens: 24_812,
       },

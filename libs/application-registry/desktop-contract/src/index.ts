@@ -2,16 +2,19 @@ import { RegistryOriginSchema } from '@cv/application-registry-api-contract'
 import { Schema } from 'effect'
 import type { JsonSchema } from 'effect/JsonSchema'
 
+export const DesktopAiProviderSchema = Schema.Literals(['codex', 'antigravity'])
+export type DesktopAiProvider = typeof DesktopAiProviderSchema.Type
+
 export const DesktopBridgeErrorCodeSchema = Schema.Literals([
-  'codex_cancelled',
-  'codex_generation_failed',
-  'codex_model_unavailable',
-  'codex_not_authenticated',
-  'codex_not_available',
-  'codex_output_invalid',
-  'codex_rate_limited',
-  'codex_startup_failed',
-  'codex_state_initialization_failed',
+  'ai_cancelled',
+  'ai_generation_failed',
+  'ai_model_unavailable',
+  'ai_not_authenticated',
+  'ai_not_available',
+  'ai_output_invalid',
+  'ai_rate_limited',
+  'ai_startup_failed',
+  'ai_state_initialization_failed',
   'configuration_invalid',
   'encryption_unavailable',
   'invalid_request',
@@ -48,7 +51,7 @@ export const DesktopOperationIdSchema = Schema.Trim.pipe(
   Schema.check(Schema.isMaxLength(128))
 )
 
-export const DesktopCodexThreadIdSchema = Schema.Trim.pipe(
+export const DesktopAiThreadIdSchema = Schema.Trim.pipe(
   Schema.check(Schema.isNonEmpty()),
   Schema.check(Schema.isMaxLength(256))
 )
@@ -130,14 +133,14 @@ export const defaultDocumentAssistantProtectedPaths = [
   ['person', 'contacts'],
 ] as const satisfies ReadonlyArray<DocumentPath>
 
-export const DesktopCodexGenerationRequestSchema = Schema.Struct({
+export const DesktopAiGenerationRequestSchema = Schema.Struct({
   instructions: Schema.optionalKey(Schema.String),
   operationId: DesktopOperationIdSchema,
   outputSchema: DesktopJsonSchema,
   prompt: Schema.String.pipe(Schema.check(Schema.isMaxLength(2_000_000))),
 })
-export interface DesktopCodexGenerationRequest
-  extends Schema.Schema.Type<typeof DesktopCodexGenerationRequestSchema> {}
+export interface DesktopAiGenerationRequest
+  extends Schema.Schema.Type<typeof DesktopAiGenerationRequestSchema> {}
 
 export const DesktopTokenUsageSchema = Schema.Struct({
   inputTokens: Schema.NullOr(Schema.Number),
@@ -147,14 +150,15 @@ export const DesktopTokenUsageSchema = Schema.Struct({
 export interface DesktopTokenUsage
   extends Schema.Schema.Type<typeof DesktopTokenUsageSchema> {}
 
-export type DesktopCodexGenerationResult = {
+export type DesktopAiGenerationResult = {
+  readonly executor: string
   readonly output: unknown
   readonly usage: DesktopTokenUsage
 }
 
 /**
  * Omitting `threadId` starts a conversation. Supplying it resumes that exact
- * persisted Codex thread. `checkpointId` identifies the immutable document
+ * persisted AI thread. `checkpointId` identifies the immutable document
  * snapshot used for this turn and is echoed in the result so the renderer can
  * reject a response after its draft has moved on. `instructions` is reserved
  * for application-authored editing policy. `context` is untrusted external
@@ -176,7 +180,7 @@ export const DesktopDocumentAssistantRequestSchema = Schema.Struct({
   protectedPaths: Schema.optionalKey(
     Schema.Array(DocumentPathSchema).pipe(Schema.check(Schema.isMaxLength(200)))
   ),
-  threadId: Schema.optionalKey(DesktopCodexThreadIdSchema),
+  threadId: Schema.optionalKey(DesktopAiThreadIdSchema),
 })
 export interface DesktopDocumentAssistantRequest
   extends Schema.Schema.Type<typeof DesktopDocumentAssistantRequestSchema> {}
@@ -185,21 +189,30 @@ export const DesktopDocumentAssistantResultSchema = Schema.Struct({
   checkpointId: DesktopDocumentCheckpointIdSchema,
   operationId: DesktopOperationIdSchema,
   response: DocumentAssistantResponseSchema,
-  threadId: DesktopCodexThreadIdSchema,
+  threadId: DesktopAiThreadIdSchema,
   usage: DesktopTokenUsageSchema,
 })
 export interface DesktopDocumentAssistantResult
   extends Schema.Schema.Type<typeof DesktopDocumentAssistantResultSchema> {}
 
-export interface DesktopCodexBridge {
+export type DesktopAiStatus = {
+  readonly available: boolean
+  readonly effort: string | null
+  readonly executable: string | null
+  readonly message: string
+  readonly model: string | null
+  readonly provider: DesktopAiProvider
+}
+
+export interface DesktopAiBridge {
   readonly assist: (
     request: DesktopDocumentAssistantRequest
   ) => Promise<DesktopBridgeResult<DesktopDocumentAssistantResult>>
   readonly cancel: (operationId: string) => Promise<DesktopBridgeResult<void>>
   readonly generate: (
-    request: DesktopCodexGenerationRequest
-  ) => Promise<DesktopBridgeResult<DesktopCodexGenerationResult>>
-  readonly status: () => Promise<DesktopBridgeResult<DesktopCodexStatus>>
+    request: DesktopAiGenerationRequest
+  ) => Promise<DesktopBridgeResult<DesktopAiGenerationResult>>
+  readonly status: () => Promise<DesktopBridgeResult<DesktopAiStatus>>
 }
 
 export type DesktopFetchRequest = {
@@ -237,14 +250,8 @@ export const DesktopRegistryConfigureSchema = Schema.Struct({
 export type DesktopRegistryConfigureInput =
   typeof DesktopRegistryConfigureSchema.Type
 
-export type DesktopCodexStatus = {
-  readonly available: boolean
-  readonly executable: string | null
-  readonly message: string
-}
-
 export interface DesktopHostBridge {
-  readonly codex: DesktopCodexBridge
+  readonly ai: DesktopAiBridge
   readonly network: {
     readonly fetch: (
       request: DesktopFetchRequest
