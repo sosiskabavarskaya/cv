@@ -23,10 +23,10 @@ import {
 } from 'lucide-react'
 import * as React from 'react'
 import { Link, useParams } from 'react-router'
-
 import { asyncResultErrorMessage } from '@/lib/async-result'
 import { binaryBlob, downloadBytes } from '@/lib/download'
-import { formatByteSize, formatDateTime, formatLabel } from '@/lib/format'
+import { formatLabel } from '@/lib/format'
+import { UiByteSize, UiDateTime, UiText } from '@/locale/ui-locale'
 import { HeaderActions } from '@/shell/header-actions'
 import {
   applicationArtifactAtom,
@@ -99,7 +99,7 @@ export const ApplicationArtifactPage = () => {
         <HeaderActions>
           <Button type="button" size="sm" onClick={download}>
             <Download />
-            Download
+            <UiText message={'Download'} />
           </Button>
         </HeaderActions>
       )}
@@ -109,13 +109,15 @@ export const ApplicationArtifactPage = () => {
           className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
         >
           <ArrowLeft />
-          Back to application
+          <UiText message={'Back to application'} />
         </Link>
 
         {artifactError !== undefined ? (
           <Alert variant="destructive" className="mt-4">
             <AlertCircle />
-            <AlertTitle>Could not load this artifact</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Could not load this artifact'} />
+            </AlertTitle>
             <AlertDescription>{artifactError}</AlertDescription>
           </Alert>
         ) : artifact === undefined ? (
@@ -139,17 +141,21 @@ export const ApplicationArtifactPage = () => {
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <Badge variant="secondary">
-                      {formatLabel(artifact.category)}
+                      <UiText message={formatLabel(artifact.category)} />
                     </Badge>
                     <Badge variant="outline">
-                      {formatLabel(artifact.source)}
+                      <UiText message={formatLabel(artifact.source)} />
                     </Badge>
                     {artifact.locale === null ? null : (
                       <Badge variant="outline">{artifact.locale}</Badge>
                     )}
                     <span>{artifact.mediaType}</span>
-                    <span>{formatByteSize(artifact.byteLength)}</span>
-                    <span>{formatDateTime(artifact.createdAt)}</span>
+                    <span>
+                      <UiByteSize value={artifact.byteLength} />
+                    </span>
+                    <span>
+                      <UiDateTime value={artifact.createdAt} />
+                    </span>
                   </div>
                 </div>
                 <Button
@@ -159,7 +165,7 @@ export const ApplicationArtifactPage = () => {
                   onClick={download}
                 >
                   <Download />
-                  Download
+                  <UiText message={'Download'} />
                 </Button>
               </div>
             </CardHeader>
@@ -167,7 +173,9 @@ export const ApplicationArtifactPage = () => {
               {contentError !== undefined ? (
                 <Alert variant="destructive">
                   <AlertCircle />
-                  <AlertTitle>Could not load artifact content</AlertTitle>
+                  <AlertTitle>
+                    <UiText message={'Could not load artifact content'} />
+                  </AlertTitle>
                   <AlertDescription>{contentError}</AlertDescription>
                 </Alert>
               ) : bytes === undefined ? (
@@ -183,15 +191,18 @@ export const ApplicationArtifactPage = () => {
                 <div className="flex min-h-72 flex-col items-center justify-center rounded-md border border-dashed border-border px-6 text-center">
                   <FileQuestion className="size-10 text-muted-foreground" />
                   <h2 className="mt-4 text-base font-semibold">
-                    Preview unavailable
+                    <UiText message={'Preview unavailable'} />
                   </h2>
                   <p className="mt-2 max-w-md text-sm text-muted-foreground">
-                    This file type cannot be previewed here. Download the
-                    artifact to open it with an appropriate application.
+                    <UiText
+                      message={
+                        'This file type cannot be previewed here. Download the artifact to open it with an appropriate application.'
+                      }
+                    />
                   </p>
                   <Button type="button" className="mt-5" onClick={download}>
                     <Download />
-                    Download {artifact.filename}
+                    <UiText message={'Download'} /> {artifact.filename}
                   </Button>
                 </div>
               )}

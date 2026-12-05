@@ -7,6 +7,7 @@ import {
   FormSelect,
   FormTextarea,
 } from '@cv/internal-forms'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import { useApplicationRowEditor } from '../row-editor'
 import {
@@ -17,6 +18,7 @@ import {
 } from './form'
 
 export const CompanyEditor = () => {
+  const translate = useUiTranslation()
   const { control } = useRowForm()
   const { formId, pending } = useApplicationRowEditor()
 
@@ -28,14 +30,14 @@ export const CompanyEditor = () => {
         render={({ field }) => (
           <FormItem>
             <FormLabel required className="sr-only">
-              Company
+              <UiText message={'Company'} />
             </FormLabel>
             <FormInput
               {...field}
               autoFocus
               disabled={pending}
               form={formId}
-              placeholder="Company"
+              placeholder={translate('Company')}
             />
             <FormMessage />
           </FormItem>
@@ -46,12 +48,14 @@ export const CompanyEditor = () => {
         name="location"
         render={({ field }) => (
           <FormItem>
-            <FormLabel className="sr-only">Location</FormLabel>
+            <FormLabel className="sr-only">
+              <UiText message={'Location'} />
+            </FormLabel>
             <FormInput
               {...field}
               disabled={pending}
               form={formId}
-              placeholder="Location"
+              placeholder={translate('Location')}
             />
             <FormMessage />
           </FormItem>
@@ -72,7 +76,7 @@ export const RoleEditor = () => {
       render={({ field }) => (
         <FormItem className="min-w-64">
           <FormLabel required className="sr-only">
-            Role
+            <UiText message={'Role'} />
           </FormLabel>
           <FormTextarea
             {...field}
@@ -92,6 +96,7 @@ const EnumEditor = ({
 }: {
   readonly name: 'applicationStatus' | 'targetStage'
 }) => {
+  const translate = useUiTranslation()
   const { control } = useRowForm()
   const { formId, pending } = useApplicationRowEditor()
   const isStatus = name === 'applicationStatus'
@@ -103,14 +108,22 @@ const EnumEditor = ({
       render={({ field }) => (
         <FormItem>
           <FormLabel className="sr-only">
-            {isStatus ? 'Application status' : 'Target stage'}
+            {isStatus ? (
+              <UiText message={'Application status'} />
+            ) : (
+              <UiText message={'Target stage'} />
+            )}
           </FormLabel>
           <FormSelect
             value={field.value}
-            options={isStatus ? statusOptions : targetOptions}
+            options={(isStatus ? statusOptions : targetOptions).map(
+              (option) => ({ ...option, label: translate(option.label) })
+            )}
             disabled={pending}
             form={formId}
-            ariaLabel={isStatus ? 'Application status' : 'Target stage'}
+            ariaLabel={translate(
+              isStatus ? 'Application status' : 'Target stage'
+            )}
             name={field.name}
             onBlur={field.onBlur}
             triggerRef={field.ref}
@@ -129,6 +142,7 @@ export const StatusEditor = () => <EnumEditor name="applicationStatus" />
 export const TargetEditor = () => <EnumEditor name="targetStage" />
 
 export const PriorityEditor = () => {
+  const translate = useUiTranslation()
   const { control } = useRowForm()
   const { formId, pending } = useApplicationRowEditor()
 
@@ -138,13 +152,18 @@ export const PriorityEditor = () => {
       name="personalPriority"
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="sr-only">Personal priority</FormLabel>
+          <FormLabel className="sr-only">
+            <UiText message={'Personal priority'} />
+          </FormLabel>
           <FormSelect
             value={field.value ?? ''}
-            options={priorityOptions}
+            options={priorityOptions.map((option) => ({
+              ...option,
+              label: translate(option.label),
+            }))}
             disabled={pending}
             form={formId}
-            ariaLabel="Personal priority"
+            ariaLabel={translate('Personal priority')}
             name={field.name}
             onBlur={field.onBlur}
             triggerRef={field.ref}

@@ -32,6 +32,7 @@ import * as React from 'react'
 import { Link, NavLink, Outlet, useMatches } from 'react-router'
 import { isDesktopHost } from '@/host/desktop'
 import { RegistryConnectionControl } from '@/host/registry-connection-dialog'
+import { UiLanguageSelect, UiText, useUiTranslation } from '@/locale/ui-locale'
 import { isRegistryRouteHandle, useRegistryDocumentTitle } from './breadcrumbs'
 import { HeaderActionsProvider } from './header-actions'
 
@@ -49,6 +50,7 @@ const navItems = [
 ] as const
 
 const ShellNavigation = () => {
+  const translate = useUiTranslation()
   const { setOpen } = useSidebar()
 
   return (
@@ -59,9 +61,11 @@ const ShellNavigation = () => {
 
       <SidebarSeparator />
       <SidebarContent className="px-2 py-4">
-        <nav aria-label="Main navigation">
+        <nav aria-label={translate('Main navigation')}>
           <SidebarGroup>
-            <SidebarGroupLabel>Manage</SidebarGroupLabel>
+            <SidebarGroupLabel>
+              <UiText message={'Manage'} />
+            </SidebarGroupLabel>
             <SidebarMenu>
               {navItems
                 .filter(
@@ -77,7 +81,7 @@ const ShellNavigation = () => {
                       }
                     >
                       <item.icon />
-                      {item.label}
+                      <UiText message={item.label} />
                     </NavLink>
                   </SidebarMenuItem>
                 ))}
@@ -128,7 +132,7 @@ const AppShellContent = () => {
                       to="/applications"
                       className="transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                      Registry
+                      <UiText message={'Registry'} />
                     </Link>
                   </BreadcrumbItem>
                   {breadcrumbs.flatMap((breadcrumb, index) => [
@@ -136,13 +140,23 @@ const AppShellContent = () => {
                     <BreadcrumbItem key={breadcrumb.key}>
                       {index === breadcrumbs.length - 1 ||
                       breadcrumb.to === undefined ? (
-                        <BreadcrumbPage>{breadcrumb.label}</BreadcrumbPage>
+                        <BreadcrumbPage>
+                          {typeof breadcrumb.label === 'string' ? (
+                            <UiText message={breadcrumb.label} />
+                          ) : (
+                            breadcrumb.label
+                          )}
+                        </BreadcrumbPage>
                       ) : (
                         <Link
                           to={breadcrumb.to}
                           className="max-w-56 truncate transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
-                          {breadcrumb.label}
+                          {typeof breadcrumb.label === 'string' ? (
+                            <UiText message={breadcrumb.label} />
+                          ) : (
+                            breadcrumb.label
+                          )}
                         </Link>
                       )}
                     </BreadcrumbItem>,
@@ -151,6 +165,7 @@ const AppShellContent = () => {
               </Breadcrumb>
             </div>
           </div>
+          <UiLanguageSelect />
           <div
             ref={setActionsTarget}
             className="flex shrink-0 items-center gap-2"

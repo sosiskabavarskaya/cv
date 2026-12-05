@@ -318,7 +318,48 @@ describe('preparation generation gateway evidence grounding', () => {
     })
   })
 
-  test('repairs a CV authoring plan that drops reviewed employment', async () => {
+  test('repairs a CV plan using only experience and projects with selected evidence', async () => {
+    const sparseEvidenceCatalogue: FactsCatalogueV1 = {
+      ...factsCatalogue,
+      sections: [
+        ...factsCatalogue.sections.map((section) =>
+          section.kind === 'experience'
+            ? {
+                ...section,
+                entries: [
+                  ...section.entries,
+                  ...[1, 2].map((index) => ({
+                    company: `Previous Employer ${index}`,
+                    highlights: [],
+                    id: `experience.entries.${index}`,
+                    period: '2016-2018',
+                    roles: ['Software Engineer'],
+                    technologies: [],
+                    workstreams: [],
+                  })),
+                ],
+              }
+            : section
+        ),
+        {
+          kind: 'projects',
+          entries: [
+            {
+              contributions: [],
+              id: 'projects.entries.0',
+              links: [],
+              name: 'Unrelated Project',
+              summary: {
+                id: 'projects.entries.0.summary',
+                text: 'Built an unrelated project.',
+              },
+              technologies: [],
+              visibility: 'public',
+            },
+          ],
+        },
+      ],
+    }
     const validPlan = {
       additionalEvidenceIds: [],
       education: [],
@@ -356,11 +397,28 @@ describe('preparation generation gateway evidence grounding', () => {
       ],
     }
     const result = await Effect.runPromise(
-      gateway.planCv(cvInput, bootstrap, analysis, plan)
+      gateway.planCv(
+        cvInput,
+        { ...bootstrap, factsCatalogue: sparseEvidenceCatalogue },
+        analysis,
+        plan
+      )
     )
 
     expect(harness.requests).toHaveLength(2)
-    expect(harness.requests[0]?.prompt).toContain('"minimumItems": 1')
+    const policy = harness.requests[0]?.prompt
+      .split('The budgets are validator inputs, not output fields:\n')[1]
+      ?.split('\n\n')[0]
+    expect(JSON.parse(policy ?? '{}')).toEqual({
+      budgets: {
+        experience: { maximumItems: 1, minimumItems: 1, targetItems: 1 },
+        projects: { maximumItems: 0, minimumItems: 0, targetItems: 0 },
+      },
+      experience: [
+        { id: 'experience.entries.0', evidenceIds: ['experience.entries.0'] },
+      ],
+      projects: [],
+    })
     expect(harness.requests[1]?.prompt).toContain(
       'experience must include at least 1 items; received 0'
     )
@@ -375,13 +433,12 @@ describe('preparation generation gateway evidence grounding', () => {
     })
   })
 
-  test('composes a cover letter directly from selected evidence', async () => {
+  test('composes a cover letter from selected evidence and binds the approved CV revision', async () => {
     const harness = generationHarness([
       {
         $schema: 'cover-letter.v1',
         body: 'I use Effect to build reliable systems.',
         locale: 'en',
-        referenceCvRevisionId: 'revision-cv-1',
       },
     ])
     const gateway = await Effect.runPromise(
@@ -399,13 +456,18 @@ describe('preparation generation gateway evidence grounding', () => {
       gateway.composeCoverLetter(input, bootstrap, analysis, plan)
     )
 
-    const compositionPrompt = harness.requests.at(0)?.prompt
+    const request = harness.requests.at(0)
+    const compositionPrompt = request?.prompt
+    expect(JSON.stringify(request?.outputSchema)).not.toContain(
+      'referenceCvRevisionId'
+    )
     expect(compositionPrompt).toContain('"id": "skills.groups.0.skills.2"')
     expect(compositionPrompt).not.toContain('"name": "English"')
     expect(composed).toMatchObject({
       _tag: 'CoverLetter',
       document: {
         body: 'I use Effect to build reliable systems.',
+        referenceCvRevisionId: 'revision-cv-1',
       },
     })
   })

@@ -6,6 +6,7 @@ import {
 } from '@cv/internal-ui'
 
 import { CompositeEditor } from './composite-editors'
+import { useEditorText } from './editor-messages'
 import type { NodeEditorProps } from './editor-types'
 import { PrimitiveEditor } from './primitive-editors'
 import { RawJsonEditor } from './raw-json-editor'
@@ -17,6 +18,7 @@ import {
 
 export const NodeEditor = (props: NodeEditorProps) => {
   const { descriptor } = props
+  const text = useEditorText()
   switch (descriptor.kind) {
     case 'string':
     case 'number':
@@ -57,11 +59,11 @@ export const NodeEditor = (props: NodeEditorProps) => {
       const description = descriptor.description ?? descriptor.documentation
       return (
         <Field className={props.className} invalid>
-          <FieldLabel>{title}</FieldLabel>
+          <FieldLabel>{text(title)}</FieldLabel>
           {description ? (
-            <FieldDescription>{description}</FieldDescription>
+            <FieldDescription>{text(description)}</FieldDescription>
           ) : null}
-          <FieldError match>{descriptor.reason}</FieldError>
+          <FieldError match>{text(descriptor.reason)}</FieldError>
           <FieldMessages messages={messages} />
         </Field>
       )

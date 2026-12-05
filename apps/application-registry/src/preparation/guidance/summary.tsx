@@ -11,6 +11,7 @@ import {
 } from '@cv/internal-ui'
 import { Settings2 } from 'lucide-react'
 import { Link } from 'react-router'
+import { UiText } from '@/locale/ui-locale'
 
 import { cvGenerationGuidanceChanged } from './atoms'
 
@@ -30,7 +31,9 @@ export const CvGenerationGuidanceSummary = ({
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-1.5">
-            <CardTitle>CV writing guidance</CardTitle>
+            <CardTitle>
+              <UiText message={'CV writing guidance'} />
+            </CardTitle>
             <CardDescription>
               New workflows use “{value.label}” and freeze that guidance when
               they start.
@@ -43,13 +46,14 @@ export const CvGenerationGuidanceSummary = ({
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Facts release {factsReleaseId} · {value.fields.length} guided fields
+          <UiText message={'Facts release'} /> {factsReleaseId} ·{' '}
+          {value.fields.length} guided fields
         </p>
         <Link
           className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))}
           to="/preparation/cv-guidance"
         >
-          <Settings2 /> Manage guidance
+          <Settings2 /> <UiText message={'Manage guidance'} />
         </Link>
       </CardContent>
     </Card>

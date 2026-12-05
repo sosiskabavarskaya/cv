@@ -1,6 +1,7 @@
 import type * as DurableDeferred from 'effect/unstable/workflow/DurableDeferred'
 
 import type { SavedCandidate } from './candidate'
+import type { EvidencePlanResult, JobAnalysisResult } from './generation'
 import type {
   AiWorkflowTarget,
   DocumentKind,
@@ -114,6 +115,16 @@ export type PreparationJobStatus =
   | 'cancelled'
   | 'mixed'
 
+export type PreparationSharedResult = {
+  readonly analysis: JobAnalysisResult
+  readonly evidence: EvidencePlanResult
+  readonly referenceCvRevisionId: string | null
+  readonly target: Extract<
+    AiWorkflowTarget,
+    { readonly _tag: 'ExistingApplication' }
+  >
+}
+
 /** Internal job state retains workflow engine and retry inputs. */
 export type PreparationJobState = {
   readonly applicationId: string | null
@@ -131,6 +142,7 @@ export type PreparationJobState = {
   readonly retryOfJobId: string | null
   readonly role: string | null
   readonly shared: PreparationSharedTrack
+  readonly sharedResult: PreparationSharedResult | null
   readonly status: PreparationJobStatus
   readonly target: AiWorkflowTarget
   readonly updatedAt: number
@@ -139,7 +151,7 @@ export type PreparationJobState = {
 
 export type PreparationJob = Omit<
   PreparationJobState,
-  'artifacts' | 'executionId' | 'input'
+  'artifacts' | 'executionId' | 'input' | 'sharedResult'
 > & {
   readonly artifacts: PreparationArtifacts<PreparationArtifact>
 }
@@ -147,7 +159,13 @@ export type PreparationJob = Omit<
 export const projectPreparationJob = (
   state: PreparationJobState
 ): PreparationJob => {
-  const { artifacts, executionId: _executionId, input: _input, ...job } = state
+  const {
+    artifacts,
+    executionId: _executionId,
+    input: _input,
+    sharedResult: _sharedResult,
+    ...job
+  } = state
   const projectArtifact = (
     artifact: PreparationArtifactState | null
   ): PreparationArtifact | null => {

@@ -41,8 +41,13 @@ import {
 } from 'lucide-react'
 import * as React from 'react'
 import { Link } from 'react-router'
-
 import { asyncResultErrorMessage } from '@/lib/async-result'
+import {
+  type UiLocale,
+  UiText,
+  useUiLocale,
+  useUiTranslation,
+} from '@/locale/ui-locale'
 import { formatLabel } from '../../../lib/format'
 import { HeaderActions } from '../../../shell/header-actions'
 import {
@@ -54,20 +59,20 @@ import {
   refreshCvAnalytics,
 } from '../../data'
 
-const numberFormatter = new Intl.NumberFormat()
-const percentFormatter = new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: 0,
-  style: 'percent',
-})
-const dateFormatter = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
-  timeZone: 'UTC',
-})
+const dateFormatters = {
+  en: new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }),
+  ru: new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeZone: 'UTC' }),
+}
 
-const formatAnalyticsDate = (value: string | null): string => {
+const formatAnalyticsDate = (
+  value: string | null,
+  locale: UiLocale
+): string => {
   if (value === null) return '—'
   const date = new Date(`${value}T00:00:00.000Z`)
-  return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
+  return Number.isNaN(date.getTime())
+    ? value
+    : dateFormatters[locale].format(date)
 }
 
 const fromAnalyticsDate = (value: string): Date => {
@@ -82,11 +87,14 @@ const toAnalyticsDate = (date: Date): string => {
   return `${year}-${month}-${day}`
 }
 
-const formatCustomRange = (range?: DateRange): string => {
+const formatCustomRange = (
+  range: DateRange | undefined,
+  locale: UiLocale
+): string => {
   if (!range?.from) return ''
-  const from = formatAnalyticsDate(toAnalyticsDate(range.from))
+  const from = formatAnalyticsDate(toAnalyticsDate(range.from), locale)
   if (!range.to) return from
-  return `${from} – ${formatAnalyticsDate(toAnalyticsDate(range.to))}`
+  return `${from} – ${formatAnalyticsDate(toAnalyticsDate(range.to), locale)}`
 }
 
 const rangeOptions = [
@@ -141,6 +149,20 @@ const AnalyticsSkeleton = () => (
 )
 
 const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
+  const { locale } = useUiLocale()
+  const numberFormatter = React.useMemo(
+    () => new Intl.NumberFormat(locale),
+    [locale]
+  )
+  const percentFormatter = React.useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        maximumFractionDigits: 0,
+        style: 'percent',
+      }),
+    [locale]
+  )
+  const translate = useUiTranslation()
   const viewedRate =
     data.summary.publishedLinks === 0
       ? 0
@@ -172,25 +194,25 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
         <SummaryCard
           description={`${numberFormatter.format(data.summary.enabledLinks)} currently enabled`}
           icon={FileCheck2}
-          label="Published CVs"
+          label={translate('Published CVs')}
           value={numberFormatter.format(data.summary.publishedLinks)}
         />
         <SummaryCard
-          description="Sessions across published CVs"
+          description={translate('Sessions across published CVs')}
           icon={UsersRound}
-          label="Visits"
+          label={translate('Visits')}
           value={numberFormatter.format(data.summary.visits)}
         />
         <SummaryCard
-          description="Total CV page loads"
+          description={translate('Total CV page loads')}
           icon={Eye}
-          label="Page views"
+          label={translate('Page views')}
           value={numberFormatter.format(data.summary.pageViews)}
         />
         <SummaryCard
           description={`${numberFormatter.format(data.summary.viewedLinks)} of ${numberFormatter.format(data.summary.publishedLinks)} CVs viewed`}
           icon={MousePointerClick}
-          label="CVs reached"
+          label={translate('CVs reached')}
           value={percentFormatter.format(viewedRate)}
         />
       </div>
@@ -198,9 +220,13 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
       <div className="grid gap-5 xl:grid-cols-3">
         <Card className="min-w-0 xl:col-span-2">
           <CardHeader>
-            <CardTitle>Traffic over time</CardTitle>
+            <CardTitle>
+              <UiText message={'Traffic over time'} />
+            </CardTitle>
             <CardDescription>
-              Visits and page views across every published CV.
+              <UiText
+                message={'Visits and page views across every published CV.'}
+              />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -211,7 +237,9 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
                 pageViews: point.pageViews,
                 visits: point.visits,
               }))}
-              emptyMessage="No CV traffic was recorded in this period."
+              emptyMessage={translate(
+                'No CV traffic was recorded in this period.'
+              )}
               emptyWhenAllZero
               series={[
                 {
@@ -233,9 +261,13 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
 
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>Published CV reach</CardTitle>
+            <CardTitle>
+              <UiText message={'Published CV reach'} />
+            </CardTitle>
             <CardDescription>
-              CVs with at least one page view in this period.
+              <UiText
+                message={'CVs with at least one page view in this period.'}
+              />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -254,7 +286,7 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
                   value: data.summary.unviewedLinks,
                 },
               ]}
-              emptyMessage="No CVs have been published yet."
+              emptyMessage={translate('No CVs have been published yet.')}
             />
           </CardContent>
         </Card>
@@ -263,16 +295,20 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
       <div className="grid gap-5 xl:grid-cols-2">
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>Most-viewed applications</CardTitle>
+            <CardTitle>
+              <UiText message={'Most-viewed applications'} />
+            </CardTitle>
             <CardDescription>
-              Published CVs ranked by page views.
+              <UiText message={'Published CVs ranked by page views.'} />
             </CardDescription>
           </CardHeader>
           <CardContent>
             <BarChart
-              ariaLabel="Most-viewed applications"
+              ariaLabel={translate('Most-viewed applications')}
               data={topApplications}
-              emptyMessage="No application CV has received a page view in this period."
+              emptyMessage={translate(
+                'No application CV has received a page view in this period.'
+              )}
               showLegend={false}
             />
           </CardContent>
@@ -280,16 +316,22 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
 
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>Visitor countries</CardTitle>
+            <CardTitle>
+              <UiText message={'Visitor countries'} />
+            </CardTitle>
             <CardDescription>
-              Top countries by visits reported by Cloudflare.
+              <UiText
+                message={'Top countries by visits reported by Cloudflare.'}
+              />
             </CardDescription>
           </CardHeader>
           <CardContent>
             <BarChart
               ariaLabel="Visits by country"
               data={topCountries}
-              emptyMessage="No country data was reported in this period."
+              emptyMessage={translate(
+                'No country data was reported in this period.'
+              )}
               showLegend={false}
             />
           </CardContent>
@@ -298,10 +340,15 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
 
       <Card className="min-w-0 overflow-hidden">
         <CardHeader>
-          <CardTitle>Published CVs by application</CardTitle>
+          <CardTitle>
+            <UiText message={'Published CVs by application'} />
+          </CardTitle>
           <CardDescription>
-            Application context and traffic for every current CV link, including
-            links with no views.
+            <UiText
+              message={
+                'Application context and traffic for every current CV link, including links with no views.'
+              }
+            />
           </CardDescription>
         </CardHeader>
         <CardContent className="px-0 pb-0">
@@ -309,15 +356,31 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Application</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Locale</TableHead>
-                  <TableHead className="text-right">Visits</TableHead>
-                  <TableHead className="text-right">Views</TableHead>
-                  <TableHead>First seen</TableHead>
-                  <TableHead>Last seen</TableHead>
+                  <TableHead>
+                    <UiText message={'Application'} />
+                  </TableHead>
+                  <TableHead>
+                    <UiText message={'Status'} />
+                  </TableHead>
+                  <TableHead>
+                    <UiText message={'Locale'} />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <UiText message={'Visits'} />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <UiText message={'Views'} />
+                  </TableHead>
+                  <TableHead>
+                    <UiText message={'First seen'} />
+                  </TableHead>
+                  <TableHead>
+                    <UiText message={'Last seen'} />
+                  </TableHead>
                   <TableHead className="w-12">
-                    <span className="sr-only">Open</span>
+                    <span className="sr-only">
+                      <UiText message={'Open'} />
+                    </span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -349,11 +412,15 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
                     <TableCell>
                       <div className="flex flex-col items-start gap-1">
                         <Badge variant="outline">
-                          {formatLabel(item.application.applicationStatus)}
+                          <UiText
+                            message={formatLabel(
+                              item.application.applicationStatus
+                            )}
+                          />
                         </Badge>
                         {!item.link.enabled ? (
                           <span className="text-xs text-muted-foreground">
-                            CV disabled
+                            <UiText message={'CV disabled'} />
                           </span>
                         ) : null}
                       </div>
@@ -366,10 +433,10 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
                       {numberFormatter.format(item.totals.pageViews)}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {formatAnalyticsDate(item.firstSeenOn)}
+                      {formatAnalyticsDate(item.firstSeenOn, locale)}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {formatAnalyticsDate(item.lastSeenOn)}
+                      {formatAnalyticsDate(item.lastSeenOn, locale)}
                     </TableCell>
                     <TableCell>
                       <Link
@@ -395,6 +462,8 @@ const AnalyticsContent = ({ data }: { readonly data: CvAnalyticsResponse }) => {
 }
 
 export const CvAnalyticsPage = () => {
+  const { locale } = useUiLocale()
+  const translate = useUiTranslation()
   const [rangeMode, setRangeMode] = React.useState<AnalyticsRangeMode>(7)
   const [customRange, setCustomRange] = React.useState<DateRange>()
   const [rangeKey, setRangeKey] = React.useState<CvAnalyticsRangeKey>(() =>
@@ -423,7 +492,10 @@ export const CvAnalyticsPage = () => {
           ariaLabel="Analytics time range"
           className="w-32 sm:w-40"
           disabled={data === undefined}
-          options={rangeOptions}
+          options={rangeOptions.map((option) => ({
+            ...option,
+            label: translate(option.label),
+          }))}
           value={String(rangeMode)}
           onValueChange={(value) => {
             if (value === 'custom') {
@@ -449,7 +521,7 @@ export const CvAnalyticsPage = () => {
           <DateRangePicker
             ariaLabel="Choose custom analytics range"
             className="w-9 overflow-hidden px-2 sm:w-56 sm:px-3"
-            formatRange={formatCustomRange}
+            formatRange={(range) => formatCustomRange(range, locale)}
             maxValue={availableRange.latest}
             minValue={availableRange.earliest}
             numberOfMonths={1}
@@ -463,19 +535,21 @@ export const CvAnalyticsPage = () => {
                 )
               )
             }}
-            placeholder="Choose dates"
+            placeholder={translate('Choose dates')}
             value={customRange}
           />
         ) : null}
         <Button
-          aria-label="Refresh CV analytics"
+          aria-label={translate('Refresh CV analytics')}
           className="size-9 px-0 xl:w-auto xl:px-3"
           disabled={loading}
           onClick={() => void refresh()}
           variant="outline"
         >
           <RefreshCw className={loading ? 'animate-spin' : undefined} />
-          <span className="hidden xl:inline">Refresh</span>
+          <span className="hidden xl:inline">
+            <UiText message={'Refresh'} />
+          </span>
         </Button>
       </HeaderActions>
 
@@ -483,7 +557,9 @@ export const CvAnalyticsPage = () => {
         {error !== undefined ? (
           <Alert variant="destructive">
             <AlertCircle />
-            <AlertTitle>Could not load CV analytics</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Could not load CV analytics'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}

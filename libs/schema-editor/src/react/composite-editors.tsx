@@ -9,6 +9,7 @@ import {
   type EditorDescriptor,
 } from '../core'
 import { findMatchingUnionOption } from '../core/inspection/descriptor-match'
+import { useEditorText } from './editor-messages'
 import type { NodeEditorProps } from './editor-types'
 import {
   GroupMessages,
@@ -38,6 +39,7 @@ export const CompositeEditor = ({
   NodeEditor,
 }: CompositeEditorProps) => {
   const id = React.useId()
+  const text = useEditorText()
   const title = label ?? descriptor.title
   const description = descriptor.description ?? descriptor.documentation
   const messages = issueMessages(issues, pointer)
@@ -53,10 +55,10 @@ export const CompositeEditor = ({
           )}
         >
           {title ? (
-            <legend className="px-1 text-sm font-medium">{title}</legend>
+            <legend className="px-1 text-sm font-medium">{text(title)}</legend>
           ) : null}
           {description ? (
-            <p className="text-xs text-muted-foreground">{description}</p>
+            <p className="text-xs text-muted-foreground">{text(description)}</p>
           ) : null}
           <div className="flex items-center gap-2">
             <Checkbox
@@ -70,7 +72,7 @@ export const CompositeEditor = ({
               }
             />
             <label className="text-sm font-medium text-foreground" htmlFor={id}>
-              Set to null
+              {text('Set to null')}
             </label>
           </div>
           {isNull ? (
@@ -82,7 +84,9 @@ export const CompositeEditor = ({
               onChange={onChange}
               pointer={pointer}
               issues={issues}
-              label={title ? `${title} value` : 'Value'}
+              label={
+                title ? text('{field} value', { field: text(title) }) : 'Value'
+              }
               disabled={disabled}
             />
           )}
@@ -99,10 +103,10 @@ export const CompositeEditor = ({
           )}
         >
           {title ? (
-            <legend className="px-1 text-sm font-medium">{title}</legend>
+            <legend className="px-1 text-sm font-medium">{text(title)}</legend>
           ) : null}
           {description ? (
-            <p className="text-xs text-muted-foreground">{description}</p>
+            <p className="text-xs text-muted-foreground">{text(description)}</p>
           ) : null}
           {items.map((item, index) => (
             <div
@@ -123,7 +127,7 @@ export const CompositeEditor = ({
                 }
                 pointer={appendJsonPointer(pointer, index)}
                 issues={issues}
-                label={`Item ${index + 1}`}
+                label={text('Item {number}', { number: index + 1 })}
                 disabled={disabled}
               />
               <Button
@@ -137,7 +141,7 @@ export const CompositeEditor = ({
                   )
                 }
               >
-                Remove item {index + 1}
+                {text('Remove item {number}', { number: index + 1 })}
               </Button>
             </div>
           ))}
@@ -150,7 +154,7 @@ export const CompositeEditor = ({
               onChange([...items, createInitialValue(descriptor.item)])
             }
           >
-            Add item
+            {text('Add item')}
           </Button>
           <GroupMessages messages={messages} />
         </fieldset>
@@ -170,10 +174,12 @@ export const CompositeEditor = ({
           )}
         >
           {title ? (
-            <legend className="px-1 text-sm font-semibold">{title}</legend>
+            <legend className="px-1 text-sm font-semibold">
+              {text(title)}
+            </legend>
           ) : null}
           {description ? (
-            <p className="text-xs text-muted-foreground">{description}</p>
+            <p className="text-xs text-muted-foreground">{text(description)}</p>
           ) : null}
           {descriptor.fields.map((field) => {
             const present = Object.hasOwn(current, field.key)
@@ -185,7 +191,7 @@ export const CompositeEditor = ({
                   key={field.pointer}
                 >
                   <span className="text-sm font-medium">
-                    {field.descriptor.title ?? field.key}
+                    {text(field.descriptor.title ?? field.key)}
                   </span>
                   <Button
                     type="button"
@@ -199,8 +205,12 @@ export const CompositeEditor = ({
                       })
                     }
                   >
-                    {unavailable ? 'Not JSON-editable' : 'Add'}{' '}
-                    {field.descriptor.title ?? field.key}
+                    {text(
+                      unavailable ? 'Not JSON-editable {field}' : 'Add {field}',
+                      {
+                        field: text(field.descriptor.title ?? field.key),
+                      }
+                    )}
                   </Button>
                 </div>
               )
@@ -216,7 +226,7 @@ export const CompositeEditor = ({
                   }
                   pointer={field.pointer}
                   issues={issues}
-                  label={field.descriptor.title ?? field.key}
+                  label={text(field.descriptor.title ?? field.key)}
                   disabled={disabled}
                 />
                 {field.optional ? (
@@ -227,7 +237,9 @@ export const CompositeEditor = ({
                     disabled={disabled}
                     onClick={() => onChange(omit(current, [field.key]))}
                   >
-                    Remove {field.descriptor.title ?? field.key}
+                    {text('Remove {field}', {
+                      field: text(field.descriptor.title ?? field.key),
+                    })}
                   </Button>
                 ) : null}
               </div>
@@ -242,7 +254,7 @@ export const CompositeEditor = ({
                 key={unknownPointer}
               >
                 <p className="text-sm font-medium text-destructive">
-                  Unexpected field <code>{key}</code>
+                  {text('Unexpected field {field}', { field: key })}
                 </p>
                 <GroupMessages messages={unknownMessages} />
                 <Button
@@ -252,7 +264,7 @@ export const CompositeEditor = ({
                   disabled={disabled}
                   onClick={() => onChange(omit(current, [key]))}
                 >
-                  Remove unexpected field {key}
+                  {text('Remove unexpected field {field}', { field: key })}
                 </Button>
               </div>
             )
@@ -276,18 +288,22 @@ export const CompositeEditor = ({
           )}
         >
           {title ? (
-            <legend className="px-1 text-sm font-medium">{title}</legend>
+            <legend className="px-1 text-sm font-medium">{text(title)}</legend>
           ) : null}
           {description ? (
-            <p className="text-xs text-muted-foreground">{description}</p>
+            <p className="text-xs text-muted-foreground">{text(description)}</p>
           ) : null}
           <Select
             value={selected ? String(selectedIndex) : null}
             disabled={disabled}
-            ariaLabel={title ? `${title} variant` : 'Select a variant'}
+            ariaLabel={
+              title
+                ? text('{field} variant', { field: text(title) })
+                : text('Select a variant')
+            }
             options={descriptor.options.map((option, index) => ({
               value: String(index),
-              label: option.label,
+              label: text(option.label),
             }))}
             onValueChange={(next) => {
               if (next === null) return

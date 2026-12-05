@@ -33,6 +33,7 @@ import {
   Plus,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import {
   WorkflowDocumentBadges,
@@ -58,17 +59,20 @@ export const WorkflowDashboardScreen = ({
   readonly error?: string | null
   readonly loading?: boolean
 }) => {
+  const translate = useUiTranslation()
   const metrics = dashboardMetrics(batches)
 
   return (
     <WorkflowPage>
       <WorkflowPageHeader
-        title="AI workflows"
-        description="Launch preparation for job postings or saved applications, then follow shared context and document work through review."
+        title={translate('AI workflows')}
+        description={translate(
+          'Launch preparation for job postings or saved applications, then follow shared context and document work through review.'
+        )}
         actions={
           <Button render={<Link to="/ai-workflows/new" />}>
             <Plus />
-            New workflow
+            <UiText message={'New workflow'} />
           </Button>
         }
       />
@@ -76,42 +80,47 @@ export const WorkflowDashboardScreen = ({
       <Alert>
         <GitBranch />
         <AlertTitle>
-          Workflow history is scoped to this desktop session
+          <UiText
+            message={'Workflow history is scoped to this desktop session'}
+          />
         </AlertTitle>
         <AlertDescription>
-          Saved applications and document revisions remain in the registry, but
-          live run logs and batch grouping are cleared when the app restarts.
+          <UiText
+            message={
+              'Saved applications and document revisions remain in the registry, but live run logs and batch grouping are cleared when the app restarts.'
+            }
+          />
         </AlertDescription>
       </Alert>
 
       <section
-        aria-label="Workflow summary"
+        aria-label={translate('Workflow summary')}
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         <WorkflowMetricCard
-          label="Active jobs"
+          label={translate('Active jobs')}
           value={metrics.active}
-          description="Queued or executing"
+          description={translate('Queued or executing')}
           icon={CircleDotDashed}
         />
         <WorkflowMetricCard
-          label="Needs review"
+          label={translate('Needs review')}
           value={metrics.needsReview}
-          description="Waiting on approval"
+          description={translate('Waiting on approval')}
           icon={Clock3}
           tone="warning"
         />
         <WorkflowMetricCard
-          label="Failed"
+          label={translate('Failed')}
           value={metrics.failed}
-          description="Needs investigation"
+          description={translate('Needs investigation')}
           icon={CircleAlert}
           tone="danger"
         />
         <WorkflowMetricCard
-          label="Completed"
+          label={translate('Completed')}
           value={metrics.completed}
-          description="Approvals completed"
+          description={translate('Approvals completed')}
           icon={CheckCircle2}
           tone="success"
         />
@@ -120,24 +129,31 @@ export const WorkflowDashboardScreen = ({
       {error === null ? null : (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Workflow runtime unavailable</AlertTitle>
+          <AlertTitle>
+            <UiText message={'Workflow runtime unavailable'} />
+          </AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent batches</CardTitle>
+          <CardTitle>
+            <UiText message={'Recent batches'} />
+          </CardTitle>
           <CardDescription>
-            A batch groups jobs launched with the same document settings. Each
-            URL still progresses and fails independently.
+            <UiText
+              message={
+                'A batch groups jobs launched with the same document settings. Each URL still progresses and fails independently.'
+              }
+            />
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
             <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
               <Spinner aria-hidden />
-              Loading workflow runtime…
+              <UiText message={'Loading workflow runtime…'} />
             </div>
           ) : batches.length === 0 ? (
             <div className="p-4 pt-0">
@@ -146,16 +162,21 @@ export const WorkflowDashboardScreen = ({
                   <EmptyMedia>
                     <GitBranch />
                   </EmptyMedia>
-                  <EmptyTitle>No workflow batches yet</EmptyTitle>
+                  <EmptyTitle>
+                    <UiText message={'No workflow batches yet'} />
+                  </EmptyTitle>
                   <EmptyDescription>
-                    Start with one or more job URLs. You will confirm document
-                    settings before anything runs.
+                    <UiText
+                      message={
+                        'Start with one or more job URLs. You will confirm document settings before anything runs.'
+                      }
+                    />
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
                   <Button render={<Link to="/ai-workflows/new" />}>
                     <Plus />
-                    Create first workflow
+                    <UiText message={'Create first workflow'} />
                   </Button>
                 </EmptyContent>
               </Empty>
@@ -165,12 +186,24 @@ export const WorkflowDashboardScreen = ({
               <Table className="min-w-[58rem]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Batch</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Document</TableHead>
-                    <TableHead>Progress</TableHead>
-                    <TableHead>Started</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
+                    <TableHead>
+                      <UiText message={'Batch'} />
+                    </TableHead>
+                    <TableHead>
+                      <UiText message={'Status'} />
+                    </TableHead>
+                    <TableHead>
+                      <UiText message={'Document'} />
+                    </TableHead>
+                    <TableHead>
+                      <UiText message={'Progress'} />
+                    </TableHead>
+                    <TableHead>
+                      <UiText message={'Started'} />
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <UiText message={'Action'} />
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -228,7 +261,7 @@ export const WorkflowDashboardScreen = ({
                               />
                             }
                           >
-                            Open batch
+                            <UiText message={'Open batch'} />
                           </Button>
                         </TableCell>
                       </TableRow>

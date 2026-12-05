@@ -6,6 +6,7 @@ import type {
   DocumentKind,
   PreparationJobInput,
   PreparationJobState,
+  PreparationSharedResult,
   PreparationWorkflowError,
   SavedCandidate,
   SharedPreparationStage,
@@ -18,6 +19,7 @@ export type PreparationJobReservation = {
   readonly batchPosition: number
   readonly input: PreparationJobInput
   readonly retryOfJobId: string | null
+  readonly sharedResult?: PreparationSharedResult | null
 }
 
 export type CancellationClaim = {
@@ -55,6 +57,10 @@ export type ProgressService = {
     }
   ) => Effect.Effect<void>
   readonly jobs: SubscriptionRef.SubscriptionRef<PreparationJobStates>
+  readonly recordSharedResult: (
+    jobId: string,
+    result: PreparationSharedResult
+  ) => Effect.Effect<void>
   readonly releaseReservations: (
     jobIds: ReadonlyArray<string>
   ) => Effect.Effect<void>

@@ -8,6 +8,7 @@ import {
 import * as React from 'react'
 
 import { formatRawJson, type JsonValue, parseRawJson } from '../core'
+import { useEditorText } from './editor-messages'
 
 export interface RawJsonEditorProps {
   readonly value: unknown
@@ -29,6 +30,7 @@ export const RawJsonEditor = ({
   className,
 }: RawJsonEditorProps) => {
   const id = React.useId()
+  const text = useEditorText()
   const [draft, setDraft] = React.useState(() => {
     const formatted = formatRawJson(value)
     return formatted.valid
@@ -57,8 +59,10 @@ export const RawJsonEditor = ({
 
   return (
     <Field className={className} invalid={invalid}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
+      <FieldLabel htmlFor={id}>{text(label)}</FieldLabel>
+      {description ? (
+        <FieldDescription>{text(description)}</FieldDescription>
+      ) : null}
       <Textarea
         id={id}
         value={draft.source}
@@ -80,12 +84,12 @@ export const RawJsonEditor = ({
         }}
       />
       {draft.formatError ? (
-        <FieldError match>{draft.formatError}</FieldError>
+        <FieldError match>{text(draft.formatError)}</FieldError>
       ) : null}
-      {parseError ? <FieldError match>{parseError}</FieldError> : null}
+      {parseError ? <FieldError match>{text(parseError)}</FieldError> : null}
       {issues.map((issue) => (
         <FieldError match key={issue}>
-          {issue}
+          {text(issue)}
         </FieldError>
       ))}
     </Field>

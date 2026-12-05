@@ -12,6 +12,7 @@ import {
 import { useAtomValue } from '@effect/atom-react'
 import * as AsyncResult from 'effect/unstable/reactivity/AsyncResult'
 import { AlertCircle, Search, X } from 'lucide-react'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 import { QueryWorkspaceToolbar } from '../../../table-workspace/query-toolbar'
 import { ApplicationsTable } from '../../components/application-table'
 import { CurrencyCombobox } from '../../components/currency-combobox'
@@ -24,6 +25,7 @@ import { useApplicationsWorkspace } from './use-workspace'
 const emptyLabels: readonly string[] = []
 
 export const ApplicationsPage = () => {
+  const translate = useUiTranslation()
   const facetsResult = useAtomValue(applicationFacetsAtom)
   const facets = AsyncResult.getOrElse(facetsResult, () => undefined)
   const workspace = useApplicationsWorkspace(facets)
@@ -35,7 +37,7 @@ export const ApplicationsPage = () => {
       className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card"
     >
       <QueryWorkspaceToolbar
-        title="Applications"
+        title={translate('Applications')}
         totalCount={list.totalCount}
         loading={list.loading}
         definition={applicationListQuery}
@@ -51,14 +53,14 @@ export const ApplicationsPage = () => {
               if (workspace.keywordDraft !== workspace.queryState.keyword)
                 workspace.setKeyword(workspace.keywordDraft)
             }}
-            placeholder="Search company, role, source…"
-            aria-label="Search applications"
+            placeholder={translate('Search company, role, source…')}
+            aria-label={translate('Search applications')}
           />
           <InputGroupAddon className="gap-1 pr-2 pl-0">
             {workspace.keywordDraft.length > 0 ? (
               <InputGroupButton
                 type="button"
-                aria-label="Clear application search"
+                aria-label={translate('Clear application search')}
                 className="rounded-full"
                 onClick={() => {
                   workspace.setKeywordDraft('')
@@ -87,7 +89,9 @@ export const ApplicationsPage = () => {
           className="shrink-0 rounded-none border-x-0 border-t-0 px-5 py-3"
         >
           <AlertCircle />
-          <AlertTitle>Could not load the registry</AlertTitle>
+          <AlertTitle>
+            <UiText message={'Could not load the registry'} />
+          </AlertTitle>
           <AlertDescription className="whitespace-normal break-words">
             {list.error}
           </AlertDescription>
@@ -100,7 +104,7 @@ export const ApplicationsPage = () => {
               onClick={list.refresh}
               className="col-start-2 mt-2 w-fit"
             >
-              Try again
+              <UiText message={'Try again'} />
             </Button>
           )}
         </Alert>

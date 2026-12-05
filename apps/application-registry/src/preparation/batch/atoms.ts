@@ -14,6 +14,7 @@ import {
 
 export type BatchPreparationForm = {
   readonly includeCoverLetter: boolean
+  readonly includeCv: boolean
   readonly locale: string
   readonly postingUrls: string
   readonly prompt: string
@@ -21,6 +22,7 @@ export type BatchPreparationForm = {
 
 export const initialBatchPreparationForm: BatchPreparationForm = {
   includeCoverLetter: true,
+  includeCv: true,
   locale: '',
   postingUrls: '',
   prompt: initialCoverLetterPrompt,
@@ -28,6 +30,7 @@ export const initialBatchPreparationForm: BatchPreparationForm = {
 
 const batchPreparationFieldsAtom = Atom.make({
   includeCoverLetter: initialBatchPreparationForm.includeCoverLetter,
+  includeCv: initialBatchPreparationForm.includeCv,
   locale: initialBatchPreparationForm.locale,
   postingUrls: initialBatchPreparationForm.postingUrls,
 })
@@ -43,6 +46,7 @@ export const batchPreparationFormAtom = Atom.writable<
   (context, form) => {
     context.set(batchPreparationFieldsAtom, {
       includeCoverLetter: form.includeCoverLetter,
+      includeCv: form.includeCv,
       locale: form.locale,
       postingUrls: form.postingUrls,
     })
@@ -149,7 +153,10 @@ export const batchPreparationValidationAtom = Atom.make((get) => {
   const targetsValid =
     targets.length > 0 && invalidUrls.length === 0 && !tooLarge
   const settingsValid =
-    form.locale.length > 0 && !promptMissing && !promptTooLong
+    form.locale.length > 0 &&
+    (form.includeCv || form.includeCoverLetter) &&
+    !promptMissing &&
+    !promptTooLong
 
   return {
     canStart: targetsValid && settingsValid,

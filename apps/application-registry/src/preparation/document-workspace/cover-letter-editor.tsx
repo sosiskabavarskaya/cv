@@ -1,4 +1,5 @@
 import type { CoverLetterDocument } from '@cv/application-preparation-workflow/cover-letter'
+import { UiText } from '@/locale/ui-locale'
 
 import { DocumentPaper, InlineTextField } from './semantic-fields'
 import type { DocumentMutationHandlers, DocumentValidationIssue } from './types'
@@ -17,7 +18,7 @@ export const CoverLetterDocumentEditor = ({
   <DocumentPaper className="max-w-3xl" label="Editable cover letter">
     <header className="border-b border-border pb-4">
       <p className="text-xs/5 font-medium tracking-[0.14em] text-muted-foreground uppercase">
-        Cover letter · {document.locale}
+        <UiText message={'Cover letter ·'} /> {document.locale}
       </p>
     </header>
     <InlineTextField

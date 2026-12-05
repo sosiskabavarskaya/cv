@@ -1,5 +1,6 @@
 import type { CvGenerationGuidanceV1 } from '@cv/contracts/document'
 import type { FactsCatalogueV1 } from '@cv/contracts/facts'
+import { FactsObjectNotFoundError } from '@cv/facts-reader'
 import type {
   LoadedActiveFactsRelease,
   LoadedFactsCatalogue,
@@ -45,8 +46,9 @@ import {
 } from 'lucide-react'
 import * as React from 'react'
 import { useSearchParams } from 'react-router'
-
-import { asyncResultErrorMessage } from '@/lib/async-result'
+import { isDesktopHost } from '@/host/desktop'
+import { asyncResultError, asyncResultErrorMessage } from '@/lib/async-result'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 import { HeaderActions } from '@/shell/header-actions'
 import { FactsCatalogueBrowser } from '../../components/catalogue-browser'
 import { activeFactsReleaseAtom, factsCatalogueAtom } from '../../data'
@@ -58,6 +60,10 @@ import {
 } from '../../model/catalogue'
 
 const numberFormatter = new Intl.NumberFormat()
+
+const CandidateEditor = import.meta.env.CV_LOCAL_FACTS_EDITOR
+  ? React.lazy(() => import('../../editor/editor'))
+  : null
 
 const SummaryCard = ({
   description,
@@ -91,6 +97,7 @@ const ReleaseOverview = ({
 }: {
   readonly loaded: LoadedFactsCatalogue
 }) => {
+  const translate = useUiTranslation()
   const counts = factsCatalogueCounts(loaded.catalogue)
   return (
     <div className="grid gap-5">
@@ -100,7 +107,7 @@ const ReleaseOverview = ({
             <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck className="size-4 text-primary" />
-                Active verified release
+                <UiText message={'Active verified release'} />
               </CardTitle>
               <CardDescription className="mt-1 font-mono">
                 <span className="sm:hidden">
@@ -112,7 +119,9 @@ const ReleaseOverview = ({
               </CardDescription>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              <Badge variant="success">verified</Badge>
+              <Badge variant="success">
+                <UiText message={'verified'} />
+              </Badge>
               <Badge variant="outline">{loaded.catalogue.locale}</Badge>
               <Badge variant="outline">{loaded.manifest.factsContract}</Badge>
             </div>
@@ -121,7 +130,7 @@ const ReleaseOverview = ({
         <CardContent className="grid gap-4 border-t border-border pt-5 text-sm md:grid-cols-2">
           <div>
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Reviewed source
+              <UiText message={'Reviewed source'} />
             </p>
             <p className="mt-1 break-all">
               {loaded.manifest.provenance.source.repository}
@@ -132,7 +141,7 @@ const ReleaseOverview = ({
           </div>
           <div>
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Compiler
+              <UiText message={'Compiler'} />
             </p>
             <p className="mt-1 break-all">
               {loaded.manifest.provenance.compiler.repository}
@@ -148,25 +157,25 @@ const ReleaseOverview = ({
         <SummaryCard
           description={`${counts.sections} semantic catalogue sections`}
           icon={BookOpenCheck}
-          label="Reviewed facts"
+          label={translate('Reviewed facts')}
           value={numberFormatter.format(counts.facts)}
         />
         <SummaryCard
-          description="Audit references linked from reviewed facts"
+          description={translate('Audit references linked from reviewed facts')}
           icon={FileCheck2}
-          label="Evidence records"
+          label={translate('Evidence records')}
           value={numberFormatter.format(counts.evidence)}
         />
         <SummaryCard
           description={`${loaded.manifest.assets.length} immutable release objects`}
           icon={Boxes}
-          label="Assets"
+          label={translate('Assets')}
           value={numberFormatter.format(counts.assets)}
         />
         <SummaryCard
           description={loaded.locales.join(', ')}
           icon={Database}
-          label="Locales"
+          label={translate('Locales')}
           value={numberFormatter.format(loaded.locales.length)}
         />
       </div>
@@ -185,9 +194,13 @@ const EvidencePanel = ({
         <EmptyMedia>
           <FileSearch />
         </EmptyMedia>
-        <EmptyTitle>No evidence records</EmptyTitle>
+        <EmptyTitle>
+          <UiText message={'No evidence records'} />
+        </EmptyTitle>
         <EmptyDescription>
-          This locale does not publish separate audit references.
+          <UiText
+            message={'This locale does not publish separate audit references.'}
+          />
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
@@ -237,9 +250,13 @@ const AssetsPanel = ({
         <EmptyMedia>
           <Archive />
         </EmptyMedia>
-        <EmptyTitle>No asset metadata</EmptyTitle>
+        <EmptyTitle>
+          <UiText message={'No asset metadata'} />
+        </EmptyTitle>
         <EmptyDescription>
-          This locale does not reference reviewed binary assets.
+          <UiText
+            message={'This locale does not reference reviewed binary assets.'}
+          />
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
@@ -360,7 +377,9 @@ const FactsContent = ({
     return (
       <Alert variant="destructive">
         <AlertCircle />
-        <AlertTitle>Could not load the facts catalogue</AlertTitle>
+        <AlertTitle>
+          <UiText message={'Could not load the facts catalogue'} />
+        </AlertTitle>
         <AlertDescription>{error}</AlertDescription>
       </Alert>
     )
@@ -371,17 +390,24 @@ const FactsContent = ({
       {error === undefined ? null : (
         <Alert variant="destructive">
           <AlertCircle />
-          <AlertTitle>Could not refresh the facts catalogue</AlertTitle>
+          <AlertTitle>
+            <UiText message={'Could not refresh the facts catalogue'} />
+          </AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
       {staleRelease ? (
         <Alert>
           <RefreshCw />
-          <AlertTitle>Updating to the latest release</AlertTitle>
+          <AlertTitle>
+            <UiText message={'Updating to the latest release'} />
+          </AlertTitle>
           <AlertDescription>
-            The previous verified catalogue remains visible while the new
-            release is loaded.
+            <UiText
+              message={
+                'The previous verified catalogue remains visible while the new release is loaded.'
+              }
+            />
           </AlertDescription>
         </Alert>
       ) : null}
@@ -389,14 +415,19 @@ const FactsContent = ({
       <Tabs defaultValue="catalogue">
         <div className="overflow-x-auto pb-1">
           <TabsList>
-            <TabsTrigger value="catalogue">Catalogue</TabsTrigger>
+            <TabsTrigger value="catalogue">
+              <UiText message={'Catalogue'} />
+            </TabsTrigger>
             <TabsTrigger value="evidence">
-              Evidence · {loaded.catalogue.evidence.length}
+              <UiText message={'Evidence ·'} />{' '}
+              {loaded.catalogue.evidence.length}
             </TabsTrigger>
             <TabsTrigger value="assets">
-              Assets · {loaded.catalogue.assets.length}
+              <UiText message={'Assets ·'} /> {loaded.catalogue.assets.length}
             </TabsTrigger>
-            <TabsTrigger value="guidance">Generation guidance</TabsTrigger>
+            <TabsTrigger value="guidance">
+              <UiText message={'Generation guidance'} />
+            </TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="catalogue" className="grid gap-4">
@@ -446,10 +477,25 @@ const setSearchParameter = (
 }
 
 export const FactsPage = () => {
+  const translate = useUiTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const activeResult = useAtomValue(activeFactsReleaseAtom)
   const refresh = useAtomRefresh(activeFactsReleaseAtom)
   const active = AsyncResult.getOrElse(activeResult, () => undefined)
+  const [editingRelease, setEditingRelease] = React.useState<
+    LoadedActiveFactsRelease | null | undefined
+  >(undefined)
+  const releaseError = asyncResultError(activeResult)
+  const noActiveRelease =
+    releaseError?.operation === 'read-current' &&
+    releaseError.cause instanceof FactsObjectNotFoundError
+  const canEdit =
+    CandidateEditor !== null &&
+    !isDesktopHost() &&
+    (noActiveRelease ||
+      (active !== undefined &&
+        active.locales.length === 1 &&
+        active.manifest.assets.length === 0))
   const activeError = asyncResultErrorMessage(
     activeResult,
     'The active facts release could not be loaded.'
@@ -472,7 +518,7 @@ export const FactsPage = () => {
     <main className="min-h-0 flex-1 overflow-y-auto bg-background">
       <HeaderActions>
         <Select
-          ariaLabel="Facts locale"
+          ariaLabel={translate('Facts locale')}
           className="w-28 sm:w-36"
           disabled={active === undefined || locale === null}
           onValueChange={(value) => {
@@ -483,60 +529,107 @@ export const FactsPage = () => {
             label: value,
             value,
           }))}
-          placeholder="Locale"
+          placeholder={translate('Locale')}
           value={locale}
         />
         <Button
-          aria-label="Refresh facts"
+          aria-label={translate('Refresh facts')}
           className="size-9 px-0 xl:w-auto xl:px-3"
           disabled={active === undefined || refreshing}
           onClick={refresh}
           variant="outline"
         >
           <RefreshCw className={refreshing ? 'animate-spin' : undefined} />
-          <span className="hidden xl:inline">Refresh</span>
+          <span className="hidden xl:inline">
+            <UiText message={'Refresh'} />
+          </span>
         </Button>
       </HeaderActions>
 
       <div className="mx-auto grid w-full max-w-7xl gap-5 p-4 lg:p-8">
         <div>
           <p className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
-            Private content catalogue
+            <UiText message={'Private content catalogue'} />
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-            Reviewed facts
+            <UiText message={'Reviewed facts'} />
           </h1>
           <p className="mt-2 max-w-3xl text-sm/6 text-muted-foreground">
-            Inspect the active, integrity-verified facts release used by CV and
-            cover-letter preparation workflows.
+            <UiText
+              message={
+                'Inspect the active, integrity-verified facts release used by CV and cover-letter preparation workflows.'
+              }
+            />
           </p>
         </div>
 
-        <Alert>
-          <LockKeyhole />
-          <AlertTitle>Read-only by design</AlertTitle>
-          <AlertDescription>
-            Facts are reviewed and published outside this application. This page
-            verifies and displays the active release but cannot modify or
-            publish it.
-          </AlertDescription>
-        </Alert>
+        {canEdit || editingRelease !== undefined ? (
+          editingRelease === undefined ? (
+            <Button
+              className="w-fit"
+              onClick={() => setEditingRelease(active ?? null)}
+            >
+              {translate(noActiveRelease ? 'Create profile' : 'Edit candidate')}
+            </Button>
+          ) : CandidateEditor === null ? null : (
+            <React.Suspense
+              fallback={
+                <p>
+                  <UiText message="Loading candidate editor…" />
+                </p>
+              }
+            >
+              <CandidateEditor
+                active={editingRelease}
+                onCancel={() => setEditingRelease(undefined)}
+                onPublish={() => {
+                  setEditingRelease(undefined)
+                  refresh()
+                }}
+              />
+            </React.Suspense>
+          )
+        ) : (
+          <Alert>
+            <LockKeyhole />
+            <AlertTitle>
+              <UiText message={'Read-only by design'} />
+            </AlertTitle>
+            <AlertDescription>
+              {CandidateEditor !== null &&
+              active !== undefined &&
+              !isDesktopHost() ? (
+                <UiText message="Use the cv-content source files for a profile with multiple languages or attachments." />
+              ) : (
+                <UiText
+                  message={
+                    'This page verifies and displays the active facts release.'
+                  }
+                />
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
 
         {invalidLocale ? (
           <Alert>
             <AlertCircle />
-            <AlertTitle>Requested locale is unavailable</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Requested locale is unavailable'} />
+            </AlertTitle>
             <AlertDescription>
-              Locale {requestedLocale} is not in the active release. Showing{' '}
-              {locale} instead.
+              <UiText message={'Locale'} /> {requestedLocale} is not in the
+              active release. Showing {locale} instead.
             </AlertDescription>
           </Alert>
         ) : null}
 
-        {activeError === undefined ? null : (
+        {activeError === undefined || (canEdit && noActiveRelease) ? null : (
           <Alert variant="destructive">
             <AlertCircle />
-            <AlertTitle>Could not load the active facts release</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Could not load the active facts release'} />
+            </AlertTitle>
             <AlertDescription>{activeError}</AlertDescription>
           </Alert>
         )}
@@ -546,10 +639,12 @@ export const FactsPage = () => {
         ) : active === undefined || locale === null ? null : (
           <div className="grid gap-4">
             <label className="relative max-w-xl" htmlFor="facts-search">
-              <span className="sr-only">Search facts</span>
+              <span className="sr-only">
+                <UiText message={'Search facts'} />
+              </span>
               <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
               <Input
-                aria-label="Search facts"
+                aria-label={translate('Search facts')}
                 className="w-full pl-9"
                 id="facts-search"
                 name="facts-search"
@@ -561,7 +656,9 @@ export const FactsPage = () => {
                     event.currentTarget.value
                   )
                 }
-                placeholder="Search facts, IDs, companies, projects, technologies…"
+                placeholder={translate(
+                  'Search facts, IDs, companies, projects, technologies…'
+                )}
                 type="search"
                 value={search}
               />

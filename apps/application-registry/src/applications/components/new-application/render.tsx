@@ -22,11 +22,11 @@ import { AlertCircle, Plus } from 'lucide-react'
 import * as React from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
-
 import {
   asyncResultErrorMessage,
   expectedErrorMessage,
 } from '@/lib/async-result'
+import { UiText } from '@/locale/ui-locale'
 import { createApplication } from '../../data'
 import { NewApplicationFields } from './fields'
 import {
@@ -112,15 +112,21 @@ export const NewApplicationDialog = ({
         render={
           <Button type="button" size="sm">
             <Plus />
-            New application
+            <UiText message={'New application'} />
           </Button>
         }
       />
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>New application</DialogTitle>
+          <DialogTitle>
+            <UiText message={'New application'} />
+          </DialogTitle>
           <DialogDescription>
-            Add an opportunity and its original annual compensation range.
+            <UiText
+              message={
+                'Add an opportunity and its original annual compensation range.'
+              }
+            />
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -139,10 +145,14 @@ export const NewApplicationDialog = ({
                 disabled={saving}
                 onClick={() => setOpen(false)}
               >
-                Cancel
+                <UiText message={'Cancel'} />
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? 'Creating…' : 'Create application'}
+                {saving ? (
+                  <UiText message={'Creating…'} />
+                ) : (
+                  <UiText message={'Create application'} />
+                )}
               </Button>
             </DialogFooter>
           </form>

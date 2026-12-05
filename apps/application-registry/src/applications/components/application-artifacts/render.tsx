@@ -31,10 +31,15 @@ import {
 } from 'lucide-react'
 import * as React from 'react'
 import { Link } from 'react-router'
-
 import { expectedErrorMessage } from '@/lib/async-result'
 import { downloadBytes } from '@/lib/download'
-import { formatByteSize, formatDateTime, formatLabel } from '@/lib/format'
+import { formatLabel } from '@/lib/format'
+import {
+  UiByteSize,
+  UiDateTime,
+  UiText,
+  useUiTranslation,
+} from '@/locale/ui-locale'
 import {
   type ApplicationArtifactIdentity,
   readApplicationArtifactContent,
@@ -72,6 +77,7 @@ export const ApplicationArtifactsCard = ({
   readonly readArtifactContent?: ReadArtifactContent
   readonly refreshArtifacts?: RefreshArtifacts
 }) => {
+  const translate = useUiTranslation()
   const [, readContent] = useAtom(readApplicationArtifactContent, {
     mode: 'promise',
   })
@@ -121,11 +127,16 @@ export const ApplicationArtifactsCard = ({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <FileArchive className="size-4 text-primary" />
-            <CardTitle>Application artifacts</CardTitle>
+            <CardTitle>
+              <UiText message={'Application artifacts'} />
+            </CardTitle>
           </div>
           <CardDescription className="mt-1.5">
-            Resumes, cover letters, and supporting files stored with this
-            application.
+            <UiText
+              message={
+                'Resumes, cover letters, and supporting files stored with this application.'
+              }
+            />
           </CardDescription>
         </div>
         <div className="flex items-center gap-2">
@@ -137,7 +148,7 @@ export const ApplicationArtifactsCard = ({
             onClick={() => void refresh()}
           >
             <RefreshCw className={refreshing ? 'animate-spin' : ''} />
-            {refreshing ? 'Refreshing…' : 'Refresh'}
+            {refreshing ? 'Refreshing…' : <UiText message={'Refresh'} />}
           </Button>
           <UploadApplicationArtifactDialog applicationId={applicationId} />
         </div>
@@ -146,14 +157,16 @@ export const ApplicationArtifactsCard = ({
         {error !== undefined ? (
           <Alert variant="destructive">
             <AlertCircle />
-            <AlertTitle>Could not load application artifacts</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Could not load application artifacts'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : artifacts === undefined ? (
           <div
             className="divide-y divide-border"
             role="status"
-            aria-label="Loading artifacts"
+            aria-label={translate('Loading artifacts')}
           >
             <ArtifactSkeleton />
             <ArtifactSkeleton />
@@ -164,16 +177,22 @@ export const ApplicationArtifactsCard = ({
               <EmptyMedia>
                 <FileText />
               </EmptyMedia>
-              <EmptyTitle>No artifacts yet</EmptyTitle>
+              <EmptyTitle>
+                <UiText message={'No artifacts yet'} />
+              </EmptyTitle>
               <EmptyDescription>
-                Upload a file here or generate a PDF from the CV workflow.
+                <UiText
+                  message={
+                    'Upload a file here or generate a PDF from the CV workflow.'
+                  }
+                />
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
           <ul
             className="divide-y divide-border"
-            aria-label="Application artifacts"
+            aria-label={translate('Application artifacts')}
           >
             {artifacts.map((artifact) => (
               <li
@@ -190,10 +209,10 @@ export const ApplicationArtifactsCard = ({
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <Badge variant="secondary">
-                        {formatLabel(artifact.category)}
+                        <UiText message={formatLabel(artifact.category)} />
                       </Badge>
                       <Badge variant="outline">
-                        {formatLabel(artifact.source)}
+                        <UiText message={formatLabel(artifact.source)} />
                       </Badge>
                       {artifact.locale === null ? null : (
                         <Badge variant="outline">{artifact.locale}</Badge>
@@ -201,8 +220,8 @@ export const ApplicationArtifactsCard = ({
                     </div>
                     <p className="mt-2 text-xs text-muted-foreground">
                       {artifact.mediaType} ·{' '}
-                      {formatByteSize(artifact.byteLength)} ·{' '}
-                      {formatDateTime(artifact.createdAt)}
+                      <UiByteSize value={artifact.byteLength} /> ·{' '}
+                      <UiDateTime value={artifact.createdAt} />
                     </p>
                   </div>
                 </div>
@@ -216,7 +235,7 @@ export const ApplicationArtifactsCard = ({
                     )}
                   >
                     <Eye />
-                    View
+                    <UiText message={'View'} />
                   </Link>
                   <Button
                     type="button"
@@ -226,9 +245,11 @@ export const ApplicationArtifactsCard = ({
                     onClick={() => void download(artifact)}
                   >
                     <Download />
-                    {downloadingId === artifact.id
-                      ? 'Downloading…'
-                      : 'Download'}
+                    {downloadingId === artifact.id ? (
+                      'Downloading…'
+                    ) : (
+                      <UiText message={'Download'} />
+                    )}
                   </Button>
                 </div>
               </li>

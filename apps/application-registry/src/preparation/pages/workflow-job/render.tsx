@@ -8,8 +8,8 @@ import { useAtom, useAtomValue } from '@effect/atom-react'
 import { Exit } from 'effect'
 import * as AsyncResult from 'effect/unstable/reactivity/AsyncResult'
 import { useNavigate, useParams } from 'react-router'
-
 import { asyncResultErrorMessage } from '@/lib/async-result'
+import { useUiTranslation } from '@/locale/ui-locale'
 import {
   cancelAiWorkflowJobFamily,
   preparationJobAtom,
@@ -88,6 +88,7 @@ const toArtifactItem = (
 })
 
 export const WorkflowJobPage = () => {
+  const translate = useUiTranslation()
   const { batchId = '', jobId = '' } = useParams()
   const navigate = useNavigate()
   const jobResult = useAtomValue(preparationJobAtom(jobId))
@@ -101,7 +102,7 @@ export const WorkflowJobPage = () => {
   if (AsyncResult.isFailure(jobResult)) {
     return (
       <WorkflowNotFound
-        title="Workflow runtime unavailable"
+        title={translate('Workflow runtime unavailable')}
         description={
           asyncResultErrorMessage(
             jobResult,
@@ -115,8 +116,8 @@ export const WorkflowJobPage = () => {
   if (!AsyncResult.isSuccess(jobResult)) {
     return (
       <WorkflowNotFound
-        title="Loading workflow job"
-        description="Waiting for the desktop workflow runtime."
+        title={translate('Loading workflow job')}
+        description={translate('Waiting for the desktop workflow runtime.')}
       />
     )
   }
@@ -125,8 +126,10 @@ export const WorkflowJobPage = () => {
   if (job === null || job.batchId !== batchId) {
     return (
       <WorkflowNotFound
-        title="Workflow job not found"
-        description="This job is not present in the requested AI workflow batch."
+        title={translate('Workflow job not found')}
+        description={translate(
+          'This job is not present in the requested AI workflow batch.'
+        )}
       />
     )
   }

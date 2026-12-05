@@ -10,6 +10,7 @@ import {
 import { Button, Input } from '@cv/internal-ui'
 import { Plus } from 'lucide-react'
 import * as React from 'react'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import { currencyInputStep } from '../../../model/currency'
 import { useApplicationRowEditor } from '../row-editor'
@@ -20,6 +21,7 @@ export const LabelsEditor = ({
 }: {
   readonly availableLabels: readonly string[]
 }) => {
+  const translate = useUiTranslation()
   const { control } = useRowForm()
   const { formId, pending } = useApplicationRowEditor()
   const [newLabel, setNewLabel] = React.useState('')
@@ -41,7 +43,9 @@ export const LabelsEditor = ({
 
         return (
           <FormItem className="grid min-w-56 gap-1.5">
-            <FormLabel className="sr-only">Application labels</FormLabel>
+            <FormLabel className="sr-only">
+              <UiText message={'Application labels'} />
+            </FormLabel>
             <FormCombobox
               mode="multiple"
               value={field.value}
@@ -49,19 +53,19 @@ export const LabelsEditor = ({
               options={options}
               disabled={pending}
               form={formId}
-              ariaLabel="Application labels"
+              ariaLabel={translate('Application labels')}
               name={field.name}
               onBlur={field.onBlur}
               triggerRef={field.ref}
-              placeholder="No labels"
+              placeholder={translate('No labels')}
             />
             <div className="flex gap-1">
               <Input
                 value={newLabel}
                 disabled={pending}
                 form={formId}
-                aria-label="New application label"
-                placeholder="Add label"
+                aria-label={translate('New application label')}
+                placeholder={translate('Add label')}
                 className="h-8 min-w-0"
                 onChange={(event) => setNewLabel(event.target.value)}
                 onKeyDown={(event) => {
@@ -76,7 +80,7 @@ export const LabelsEditor = ({
                 size="icon-sm"
                 variant="outline"
                 disabled={pending || newLabel.trim().length === 0}
-                aria-label="Add label"
+                aria-label={translate('Add label')}
                 onClick={addLabel}
               >
                 <Plus />
@@ -91,6 +95,7 @@ export const LabelsEditor = ({
 }
 
 export const CompensationEditor = () => {
+  const translate = useUiTranslation()
   const { control, watch } = useRowForm()
   const { formId, pending } = useApplicationRowEditor()
   const currencyCode = watch('annualCompensation.currencyCode')
@@ -103,13 +108,13 @@ export const CompensationEditor = () => {
         render={({ field }) => (
           <FormItem>
             <FormLabel className="sr-only">
-              Annual compensation currency
+              <UiText message={'Annual compensation currency'} />
             </FormLabel>
             <FormCurrencyCombobox
               value={field.value}
               disabled={pending}
               form={formId}
-              ariaLabel="Annual compensation currency"
+              ariaLabel={translate('Annual compensation currency')}
               name={field.name}
               onBlur={field.onBlur}
               triggerRef={field.ref}
@@ -127,7 +132,7 @@ export const CompensationEditor = () => {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="sr-only">
-                Annual compensation {bound}
+                <UiText message={'Annual compensation'} /> {bound}
               </FormLabel>
               <FormInput
                 {...field}
@@ -157,7 +162,9 @@ export const FollowUpEditor = () => {
       name="followUpAt"
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="sr-only">Follow up</FormLabel>
+          <FormLabel className="sr-only">
+            <UiText message={'Follow up'} />
+          </FormLabel>
           <FormDateTimeInput
             value={field.value ?? undefined}
             disabled={pending}

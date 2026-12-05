@@ -1,4 +1,5 @@
 import { Badge, type BadgeProps } from '@cv/internal-ui'
+import { UiText } from '@/locale/ui-locale'
 
 import { formatLabel } from '../../../lib/format'
 
@@ -25,6 +26,6 @@ export const EventKindBadge = ({ kind }: { readonly kind: string }) => (
     variant={variantForKind(kind)}
     className="max-w-full whitespace-normal text-center"
   >
-    {formatLabel(kind)}
+    <UiText message={formatLabel(kind)} />
   </Badge>
 )

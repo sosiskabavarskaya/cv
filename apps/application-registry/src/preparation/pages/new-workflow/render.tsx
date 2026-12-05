@@ -20,6 +20,7 @@ import { applicationAtom } from '@/applications/data'
 import { activeFactsReleaseAtom } from '@/facts/data'
 import { isDesktopHost } from '@/host/desktop'
 import { asyncResultErrorMessage } from '@/lib/async-result'
+import { UiText } from '@/locale/ui-locale'
 import {
   batchPreparationCommandGateAtom,
   batchPreparationFormAtom,
@@ -30,6 +31,7 @@ import { LocalCodex } from '@/preparation/components/local-codex'
 import {
   type ActiveCvGenerationGuidance,
   activeCvGenerationGuidanceAtom,
+  contentHeadAtom,
   preparationContextAtom,
 } from '@/preparation/data'
 import {
@@ -50,6 +52,7 @@ type GuidanceState = {
 
 type ExistingApplicationLaunch = {
   readonly application: Application
+  readonly approvedCv: boolean
   readonly contextMessage: string
   readonly contextStatus: 'waiting-for-locale' | 'loading' | 'ready' | 'error'
   readonly target: AiWorkflowTarget | null
@@ -75,7 +78,11 @@ const CvGuidanceController = ({
         <Alert variant={failed ? 'destructive' : 'default'}>
           {failed ? <CircleAlert /> : <Spinner aria-hidden />}
           <AlertTitle>
-            {failed ? 'CV guidance unavailable' : 'Loading CV guidance'}
+            {failed ? (
+              <UiText message={'CV guidance unavailable'} />
+            ) : (
+              'Loading CV guidance'
+            )}
           </AlertTitle>
           <AlertDescription>{message}</AlertDescription>
         </Alert>
@@ -165,18 +172,21 @@ const NewWorkflowController = ({
     form.locale.length > 0 && !locales.includes(form.locale)
       ? 'Select a locale published by the active facts release.'
       : null
+  const includeCv = existingApplication === null || form.includeCv
+  const documentsReady = includeCv
+    ? guidanceReady && guidance !== null
+    : existingApplication?.approvedCv === true
   const canStart =
     targets.length > 0 &&
     targetsValid &&
     validation.settingsValid &&
     localeError === null &&
-    guidanceReady &&
-    guidance !== null
+    documentsReady
 
   const start = async () => {
-    if (!canStart || starting || guidance === null || targets.length === 0) {
-      return
-    }
+    if (!canStart || starting) return
+    const cv =
+      includeCv && guidance !== null ? { generationGuidance: guidance } : null
     let claimed = false
     setCommandExecuting((current) => {
       if (current) return current
@@ -192,7 +202,7 @@ const NewWorkflowController = ({
           coverLetter: form.includeCoverLetter
             ? { prompt: form.prompt.trim() }
             : null,
-          cv: { generationGuidance: guidance },
+          cv,
         },
         locale: form.locale,
         targets,
@@ -216,6 +226,7 @@ const NewWorkflowController = ({
           ? null
           : {
               applicationId: existingApplication.application.id,
+              approvedCv: existingApplication.approvedCv,
               company: existingApplication.application.company,
               contextMessage: existingApplication.contextMessage,
               contextStatus: existingApplication.contextStatus,
@@ -226,7 +237,7 @@ const NewWorkflowController = ({
       executionEnvironment={<LocalCodex variant="compact" />}
       form={form}
       guidancePanel={guidancePanel}
-      guidanceReady={guidanceReady}
+      guidanceReady={documentsReady}
       localeError={localeError}
       locales={locales}
       onFormChange={setForm}
@@ -280,6 +291,14 @@ const ResolvedExistingApplicationContext = ({
       locale,
     })
   )
+  const cvResult = useAtomValue(
+    contentHeadAtom({ applicationId: application.id, kind: 'cv', locale })
+  )
+  const cv = AsyncResult.isSuccess(cvResult) ? cvResult.value : null
+  const approvedCv =
+    cv !== null &&
+    cv.entry.state === 'approved' &&
+    cv.entry.approvedRevisionId === cv.revision.id
   const context = AsyncResult.isSuccess(contextResult)
     ? contextResult.value
     : null
@@ -290,6 +309,7 @@ const ResolvedExistingApplicationContext = ({
     ) ?? null
   const existingApplication: ExistingApplicationLaunch = {
     application,
+    approvedCv,
     contextMessage:
       context !== null
         ? 'Reviewed application context is pinned and ready.'
@@ -334,6 +354,7 @@ const ExistingApplicationContext = ({
     <GuidedNewWorkflow
       existingApplication={{
         application,
+        approvedCv: false,
         contextMessage:
           'Select a facts locale to load and pin this application’s reviewed context.',
         contextStatus: 'waiting-for-locale',
@@ -374,12 +395,14 @@ const ExistingApplicationTarget = ({
         {error === null ? (
           <span className="flex items-center gap-2">
             <Spinner aria-hidden />
-            Loading existing application…
+            <UiText message={'Loading existing application…'} />
           </span>
         ) : (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertTitle>Application unavailable</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Application unavailable'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -410,6 +433,7 @@ const NewWorkflowWithMetadata = ({
 
     setForm((current) => ({
       ...current,
+      includeCv: true,
       locale:
         requestedLocale !== null && locales.includes(requestedLocale)
           ? requestedLocale
@@ -455,12 +479,14 @@ export const NewWorkflowPage = () => {
         {error === null ? (
           <span className="flex items-center gap-2">
             <Spinner aria-hidden />
-            Loading published facts locales…
+            <UiText message={'Loading published facts locales…'} />
           </span>
         ) : (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertTitle>Facts locales unavailable</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Facts locales unavailable'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}

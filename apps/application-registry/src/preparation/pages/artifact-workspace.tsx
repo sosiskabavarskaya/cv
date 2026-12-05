@@ -23,9 +23,9 @@ import { useAtom, useAtomSet, useAtomValue } from '@effect/atom-react'
 import { Cause, Effect, Exit, Schema } from 'effect'
 import * as AsyncResult from 'effect/unstable/reactivity/AsyncResult'
 import * as Atom from 'effect/unstable/reactivity/Atom'
-
 import { registryCvWebPreviewUrl } from '@/host/cv-web-preview'
 import { asyncResultErrorMessage } from '@/lib/async-result'
+import { useUiTranslation } from '@/locale/ui-locale'
 import {
   appendPreparationRevisionAtom,
   contentHeadAtom,
@@ -589,6 +589,7 @@ const DocumentStudioWorkspace = ({
 }: Omit<EditableWorkspaceReadyProps, 'publication' | 'state' | 'studio'> & {
   readonly backTo: string
 }) => {
+  const translate = useUiTranslation()
   const studio = useDocumentStudioAtoms()
   const stateResult = useAtomValue(studio)
   const stateError = asyncResultErrorMessage(
@@ -605,7 +606,7 @@ const DocumentStudioWorkspace = ({
         description={
           stateError ?? 'The document editing session could not be prepared.'
         }
-        title="Document unavailable"
+        title={translate('Document unavailable')}
       />
     )
   }
@@ -715,6 +716,7 @@ const SourceBoundArtifactWorkspace = ({
 > & {
   readonly backTo: string
 }) => {
+  const translate = useUiTranslation()
   const candidate = artifact.candidate
   if (candidate === null) {
     throw new Error('A resolved artifact workspace requires a candidate.')
@@ -731,14 +733,16 @@ const SourceBoundArtifactWorkspace = ({
   )
   if (contextResult._tag !== 'Success') {
     return contextError === null ? (
-      <DocumentWorkspaceSkeleton label="Loading reviewed document sources" />
+      <DocumentWorkspaceSkeleton
+        label={translate('Loading reviewed document sources')}
+      />
     ) : (
       <DocumentWorkspaceError
         backTo={backTo}
         description={
           contextError ?? 'The reviewed document sources could not be loaded.'
         }
-        title="Document sources unavailable"
+        title={translate('Document sources unavailable')}
       />
     )
   }
@@ -750,8 +754,10 @@ const SourceBoundArtifactWorkspace = ({
     return (
       <DocumentWorkspaceError
         backTo={backTo}
-        description="The reviewed facts or job posting no longer matches the sources pinned to this document. Start a new AI workflow to create a clean draft."
-        title="Document sources changed"
+        description={translate(
+          'The reviewed facts or job posting no longer matches the sources pinned to this document. Start a new AI workflow to create a clean draft.'
+        )}
+        title={translate('Document sources changed')}
       />
     )
   }
@@ -781,6 +787,7 @@ const ResolvedArtifactWorkspace = ({
   readonly job: PreparationJob
   readonly kind: DocumentKind
 }) => {
+  const translate = useUiTranslation()
   const candidate = artifact.candidate
   if (candidate === null) {
     throw new Error('A resolved artifact workspace requires a candidate.')
@@ -809,7 +816,7 @@ const ResolvedArtifactWorkspace = ({
       <DocumentWorkspaceError
         backTo={backTo}
         description={loadError ?? 'The saved document could not be loaded.'}
-        title="Document unavailable"
+        title={translate('Document unavailable')}
       />
     )
   }
@@ -823,8 +830,10 @@ const ResolvedArtifactWorkspace = ({
     return (
       <DocumentWorkspaceError
         backTo={backTo}
-        description="The stored revision does not match this workflow artifact or document contract."
-        title="Document revision mismatch"
+        description={translate(
+          'The stored revision does not match this workflow artifact or document contract.'
+        )}
+        title={translate('Document revision mismatch')}
       />
     )
   }
@@ -839,8 +848,10 @@ const ResolvedArtifactWorkspace = ({
     return (
       <DocumentWorkspaceError
         backTo={backTo}
-        description="The approved workflow revision could not be matched to its saved document."
-        title="Approved revision unavailable"
+        description={translate(
+          'The approved workflow revision could not be matched to its saved document.'
+        )}
+        title={translate('Approved revision unavailable')}
       />
     )
   }
@@ -864,6 +875,7 @@ export const ArtifactWorkspacePage = ({
 }: ArtifactWorkspacePageProps & {
   readonly kind: DocumentKind
 }) => {
+  const translate = useUiTranslation()
   const jobResult = useAtomValue(preparationJobAtom(jobId))
   const loadError = asyncResultErrorMessage(
     jobResult,
@@ -876,7 +888,7 @@ export const ArtifactWorkspacePage = ({
       <DocumentWorkspaceError
         backTo={backTo}
         description={loadError ?? 'The AI workflow could not be loaded.'}
-        title="Workflow unavailable"
+        title={translate('Workflow unavailable')}
       />
     )
   }
@@ -886,8 +898,10 @@ export const ArtifactWorkspacePage = ({
     return (
       <DocumentWorkspaceError
         backTo={backTo}
-        description="This document does not belong to the requested AI workflow."
-        title="Document not found"
+        description={translate(
+          'This document does not belong to the requested AI workflow.'
+        )}
+        title={translate('Document not found')}
       />
     )
   }
@@ -899,7 +913,7 @@ export const ArtifactWorkspacePage = ({
         description={`This workflow does not include a ${
           kind === 'cv' ? 'CV' : 'cover letter'
         } artifact.`}
-        title="Document not requested"
+        title={translate('Document not requested')}
       />
     )
   }
@@ -919,11 +933,15 @@ export const ArtifactWorkspacePage = ({
             artifact.message ??
             'The document could not be generated.'
           }
-          title="Document generation failed"
+          title={translate('Document generation failed')}
         />
       )
     }
-    return <DocumentWorkspaceSkeleton label="Generating document workspace" />
+    return (
+      <DocumentWorkspaceSkeleton
+        label={translate('Generating document workspace')}
+      />
+    )
   }
 
   return (

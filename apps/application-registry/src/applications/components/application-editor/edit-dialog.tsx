@@ -20,8 +20,8 @@ import * as Atom from 'effect/unstable/reactivity/Atom'
 import { AlertCircle, Pencil, RefreshCw } from 'lucide-react'
 import * as React from 'react'
 import { useForm } from 'react-hook-form'
-
 import { asyncResultError } from '@/lib/async-result'
+import { UiText } from '@/locale/ui-locale'
 import { reloadLatestApplication, updateManagedApplication } from '../../data'
 import {
   type OperationSubmission,
@@ -160,16 +160,21 @@ export const ApplicationEditDialog = ({
         render={
           <Button type="button" variant="outline" size="sm">
             <Pencil />
-            Edit
+            <UiText message={'Edit'} />
           </Button>
         }
       />
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Edit application</DialogTitle>
+          <DialogTitle>
+            <UiText message={'Edit application'} />
+          </DialogTitle>
           <DialogDescription>
-            Update registry metadata. All fields are saved atomically with a
-            version check.
+            <UiText
+              message={
+                'Update registry metadata. All fields are saved atomically with a version check.'
+              }
+            />
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -201,10 +206,10 @@ export const ApplicationEditDialog = ({
                 disabled={pending}
                 onClick={() => setOpen(false)}
               >
-                Cancel
+                <UiText message={'Cancel'} />
               </Button>
               <Button type="submit" disabled={pending || conflict}>
-                {pending ? 'Saving…' : 'Save changes'}
+                {pending ? <UiText message={'Saving…'} /> : 'Save changes'}
               </Button>
             </DialogFooter>
           </form>

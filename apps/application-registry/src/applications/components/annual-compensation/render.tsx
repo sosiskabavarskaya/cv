@@ -2,6 +2,7 @@ import type { ApplicationListItem } from '@cv/application-registry-api-contract'
 import { Skeleton } from '@cv/internal-ui'
 import { useAtomSuspense } from '@effect/atom-react'
 import * as React from 'react'
+import { UiText } from '@/locale/ui-locale'
 import { compensationFxRateAtom } from '../../data'
 import {
   type CompensationDisplayCurrency,
@@ -47,7 +48,11 @@ const AnnualCompensationValue = ({
   readonly displayCurrency: CompensationDisplayCurrency
 }) => {
   if (displayed.value === null) {
-    return <span className="text-sm text-muted-foreground">Not provided</span>
+    return (
+      <span className="text-sm text-muted-foreground">
+        <UiText message={'Not provided'} />
+      </span>
+    )
   }
 
   return (
@@ -55,7 +60,7 @@ const AnnualCompensationValue = ({
       <div className="grid grid-cols-2 gap-1">
         <div>
           <p className="text-[0.625rem] font-semibold tracking-wide text-muted-foreground uppercase">
-            From
+            <UiText message={'From'} />
           </p>
           <p className="mt-0.5 whitespace-nowrap text-sm font-medium tabular-nums">
             {formatCompensationAmount(
@@ -66,7 +71,7 @@ const AnnualCompensationValue = ({
         </div>
         <div>
           <p className="text-[0.625rem] font-semibold tracking-wide text-muted-foreground uppercase">
-            To
+            <UiText message={'To'} />
           </p>
           <p className="mt-0.5 whitespace-nowrap text-sm font-medium tabular-nums">
             {formatCompensationAmount(

@@ -13,6 +13,7 @@ const baseProps: NewWorkflowScreenProps = {
   executionEnvironment: null,
   form: {
     includeCoverLetter: true,
+    includeCv: true,
     locale: 'en',
     postingUrls: 'https://jobs.example.test/staff-engineer',
     prompt: 'Write a concise letter.',
@@ -55,6 +56,7 @@ describe('NewWorkflowScreen', () => {
       ...baseProps,
       existingApplication: {
         applicationId: 'application-1',
+        approvedCv: false,
         company: 'Example',
         contextMessage: 'Reviewed application context is pinned and ready.',
         contextStatus: 'ready',
@@ -70,5 +72,28 @@ describe('NewWorkflowScreen', () => {
     expect(
       view.getAllByText('Reviewed application context is pinned and ready.')
     ).toHaveLength(2)
+  })
+
+  test('summarizes a cover-letter-only workflow using the approved CV', () => {
+    const view = renderScreen({
+      ...baseProps,
+      existingApplication: {
+        applicationId: 'application-1',
+        approvedCv: true,
+        company: 'Example',
+        contextMessage: 'Reviewed application context is pinned and ready.',
+        contextStatus: 'ready',
+        postingUrl: 'https://jobs.example.test/staff-engineer',
+        role: 'Staff Engineer',
+      },
+      form: { ...baseProps.form, includeCv: false },
+      step: 3,
+    })
+
+    expect(view.getByText('Cover letter', { selector: 'dd' })).toBeTruthy()
+    expect(
+      view.getByText('1 artifact · up to 2 Codex calls concurrently')
+    ).toBeTruthy()
+    expect(view.queryByText('Tailored CV + cover letter')).toBeNull()
   })
 })

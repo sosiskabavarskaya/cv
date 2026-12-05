@@ -16,8 +16,9 @@ import {
   DialogTrigger,
 } from '@cv/internal-ui'
 import { AlertCircle, ChevronDown, ExternalLink, RotateCcw } from 'lucide-react'
+import { UiDateTime, UiText } from '@/locale/ui-locale'
 
-import { formatDateTime, formatLabel } from '../../../lib/format'
+import { formatLabel } from '../../../lib/format'
 import { StatusBadge } from '../status-badge'
 import { ListingResolutionOptions } from './resolution-options'
 import {
@@ -54,7 +55,7 @@ export const ListingAvailabilityReviewDialog = ({
             <StatusBadge value={application.listingAvailability} />
             {application.listingAvailability === 'suspected_closed' ? (
               <span className="text-xs text-amber-700 dark:text-amber-300">
-                Review
+                <UiText message={'Review'} />
               </span>
             ) : null}
             <ChevronDown className="size-3.5 text-muted-foreground" />
@@ -63,25 +64,30 @@ export const ListingAvailabilityReviewDialog = ({
       />
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Review listing availability</DialogTitle>
+          <DialogTitle>
+            <UiText message={'Review listing availability'} />
+          </DialogTitle>
           <DialogDescription>
-            Confirm whether {application.company} is still accepting
-            applications for {application.role}.
+            <UiText message={'Confirm whether'} /> {application.company}{' '}
+            <UiText message={'is still accepting applications for'} />{' '}
+            {application.role}.
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/30 p-3">
             <span className="text-xs font-medium text-muted-foreground">
-              Current result
+              <UiText message={'Current result'} />
             </span>
             <StatusBadge value={application.listingAvailability} />
             <span className="ml-auto text-xs text-muted-foreground">
-              Checked {formatDateTime(application.listingCheckedAt)}
+              <UiText message={'Checked'} />{' '}
+              <UiDateTime value={application.listingCheckedAt} />
             </span>
             {application.listingReasonCode === null ? null : (
               <span className="w-full text-xs text-muted-foreground">
-                Signal: {formatLabel(application.listingReasonCode)}
+                <UiText message={'Signal:'} />{' '}
+                <UiText message={formatLabel(application.listingReasonCode)} />
               </span>
             )}
           </div>
@@ -95,7 +101,7 @@ export const ListingAvailabilityReviewDialog = ({
               'w-full justify-between'
             )}
           >
-            Open the listing before deciding
+            <UiText message={'Open the listing before deciding'} />
             <ExternalLink />
           </a>
 
@@ -112,7 +118,9 @@ export const ListingAvailabilityReviewDialog = ({
           {review.error === undefined ? null : (
             <Alert variant="destructive">
               <AlertCircle />
-              <AlertTitle>Could not save the review</AlertTitle>
+              <AlertTitle>
+                <UiText message={'Could not save the review'} />
+              </AlertTitle>
               <AlertDescription className="whitespace-normal break-words">
                 {review.error}
               </AlertDescription>
@@ -145,7 +153,7 @@ export const ListingAvailabilityReviewDialog = ({
                 variant="outline"
                 disabled={review.saving !== undefined || review.reloading}
               >
-                Keep current result
+                <UiText message={'Keep current result'} />
               </Button>
             }
           />

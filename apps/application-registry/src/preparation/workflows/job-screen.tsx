@@ -33,6 +33,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import {
   WorkflowDocumentBadges,
@@ -119,7 +120,8 @@ const ActivityTrack = ({
         {dependency === null ? null : (
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <CornerDownRight className="size-3.5" aria-hidden="true" />
-            After {scopeLabel(dependency.scope)} · {dependency.label}
+            <UiText message={'After'} /> {scopeLabel(dependency.scope)} ·{' '}
+            {dependency.label}
           </span>
         )}
       </div>
@@ -178,6 +180,7 @@ const ActivityTimeline = ({
 }: {
   readonly activity: PreparationActivityProjection
 }) => {
+  const translate = useUiTranslation()
   const byId = new Map(activity.nodes.map((node) => [node.id, node]))
   const sharedNodes = activity.nodes.filter(({ scope }) => scope === 'shared')
   const branchScopes: ReadonlyArray<
@@ -203,17 +206,20 @@ const ActivityTimeline = ({
       <CardHeader className="border-b border-border">
         <CardTitle className="flex items-center gap-2 text-base">
           <GitBranch className="size-4" />
-          Activity
+          <UiText message={'Activity'} />
         </CardTitle>
         <p className="text-sm/6 text-muted-foreground">
-          Shared work runs once. Each document then follows its own lane, with
-          cross-document gates shown explicitly.
+          <UiText
+            message={
+              'Shared work runs once. Each document then follows its own lane, with cross-document gates shown explicitly.'
+            }
+          />
         </p>
       </CardHeader>
       <CardContent className="pt-5">
         <ActivityTrack
           dependency={null}
-          label="Shared context"
+          label={translate('Shared context')}
           nodes={sharedNodes}
         />
 
@@ -271,7 +277,9 @@ export const WorkflowJobScreen = ({
         <>
           <WorkflowStatusBadge status={job.status} />
           <WorkflowDocumentBadges kinds={job.kinds} />
-          <Badge variant="outline">Locale {job.locale}</Badge>
+          <Badge variant="outline">
+            <UiText message={'Locale'} /> {job.locale}
+          </Badge>
           <span className="font-mono text-xs text-muted-foreground">
             {shortWorkflowId(job.jobId)}
           </span>
@@ -288,7 +296,8 @@ export const WorkflowJobScreen = ({
                 to={`/ai-workflows/${encodeURIComponent(job.batchId)}/jobs/${encodeURIComponent(job.jobId)}/artifacts/${artifactRouteKind(artifact.kind)}`}
               >
                 <FileCheck2 />
-                Review {artifact.kind === 'cv' ? 'CV' : 'letter'}
+                <UiText message={'Review'} />{' '}
+                {artifact.kind === 'cv' ? 'CV' : 'letter'}
               </Link>
             ))}
           {!canCancel(job.status) ? null : (
@@ -302,7 +311,21 @@ export const WorkflowJobScreen = ({
           job.status !== 'mixed' ? null : (
             <Button variant="outline" disabled={retrying} onClick={onRetry}>
               <RotateCcw />
-              {retrying ? 'Starting…' : 'Run again'}
+              <UiText
+                message={
+                  retrying
+                    ? 'Starting…'
+                    : job.kinds.includes('cover_letter') &&
+                        (job.kinds.length === 1 ||
+                          artifacts.some(
+                            ({ artifact }) =>
+                              artifact.kind === 'cv' &&
+                              artifact.status === 'approved'
+                          ))
+                      ? 'Retry cover letter'
+                      : 'Run again'
+                }
+              />
             </Button>
           )}
         </>
@@ -324,7 +347,9 @@ export const WorkflowJobScreen = ({
     {cancelError === null ? null : (
       <Alert variant="destructive">
         <CircleAlert />
-        <AlertTitle>Cancellation failed</AlertTitle>
+        <AlertTitle>
+          <UiText message={'Cancellation failed'} />
+        </AlertTitle>
         <AlertDescription>{cancelError}</AlertDescription>
       </Alert>
     )}
@@ -332,7 +357,9 @@ export const WorkflowJobScreen = ({
     {retryError === null ? null : (
       <Alert variant="destructive">
         <CircleAlert />
-        <AlertTitle>Retry failed</AlertTitle>
+        <AlertTitle>
+          <UiText message={'Retry failed'} />
+        </AlertTitle>
         <AlertDescription>{retryError}</AlertDescription>
       </Alert>
     )}
@@ -343,23 +370,29 @@ export const WorkflowJobScreen = ({
       <aside className="grid gap-5">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Job details</CardTitle>
+            <CardTitle className="text-base">
+              <UiText message={'Job details'} />
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-3 text-sm">
               <div>
-                <dt className="text-xs text-muted-foreground">Started</dt>
+                <dt className="text-xs text-muted-foreground">
+                  <UiText message={'Started'} />
+                </dt>
                 <dd className="mt-1">{formatWorkflowTime(job.createdAt)}</dd>
               </div>
               <Separator />
               <div>
-                <dt className="text-xs text-muted-foreground">Last update</dt>
+                <dt className="text-xs text-muted-foreground">
+                  <UiText message={'Last update'} />
+                </dt>
                 <dd className="mt-1">{formatWorkflowTime(job.updatedAt)}</dd>
               </div>
               <Separator />
               <div>
                 <dt className="text-xs text-muted-foreground">
-                  Recorded duration
+                  <UiText message={'Recorded duration'} />
                 </dt>
                 <dd className="mt-1 tabular-nums">
                   {formatWorkflowDuration(job.createdAt, job.updatedAt)}
@@ -367,7 +400,9 @@ export const WorkflowJobScreen = ({
               </div>
               <Separator />
               <div>
-                <dt className="text-xs text-muted-foreground">Source</dt>
+                <dt className="text-xs text-muted-foreground">
+                  <UiText message={'Source'} />
+                </dt>
                 <dd className="mt-1 break-all">
                   <a
                     href={job.url}
@@ -375,7 +410,7 @@ export const WorkflowJobScreen = ({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-primary hover:underline"
                   >
-                    Open posting
+                    <UiText message={'Open posting'} />
                     <ExternalLink className="size-3" />
                   </a>
                 </dd>
@@ -388,7 +423,7 @@ export const WorkflowJobScreen = ({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Sparkles className="size-4" />
-              Documents
+              <UiText message={'Documents'} />
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -408,19 +443,25 @@ export const WorkflowJobScreen = ({
                   <>
                     <dl className="grid grid-cols-3 gap-2 text-center text-xs">
                       <div>
-                        <dt className="text-muted-foreground">Revision</dt>
+                        <dt className="text-muted-foreground">
+                          <UiText message={'Revision'} />
+                        </dt>
                         <dd className="mt-1 font-medium tabular-nums">
                           {summary.revisionNumber}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground">Calls</dt>
+                        <dt className="text-muted-foreground">
+                          <UiText message={'Calls'} />
+                        </dt>
                         <dd className="mt-1 font-medium tabular-nums">
                           {summary.codexCalls}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground">Tokens</dt>
+                        <dt className="text-muted-foreground">
+                          <UiText message={'Tokens'} />
+                        </dt>
                         <dd className="mt-1 font-medium tabular-nums">
                           {summary.tokens.toLocaleString()}
                         </dd>
@@ -452,7 +493,7 @@ export const WorkflowJobScreen = ({
                 })}
                 to={`/applications/${encodeURIComponent(job.applicationId)}`}
               >
-                Open application
+                <UiText message={'Open application'} />
                 <ExternalLink />
               </Link>
             )}

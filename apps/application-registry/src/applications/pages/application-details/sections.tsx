@@ -23,8 +23,9 @@ import {
   Tags,
 } from 'lucide-react'
 import type React from 'react'
+import { UiDateTime, UiText } from '@/locale/ui-locale'
 
-import { formatDateTime, formatLabel } from '../../../lib/format'
+import { formatLabel } from '../../../lib/format'
 import { AnnualCompensation } from '../../components/annual-compensation'
 import { CurrencyCombobox } from '../../components/currency-combobox'
 import { ListingAvailabilityReviewDialog } from '../../components/listing-availability-review'
@@ -95,7 +96,7 @@ export const ApplicationSummary = ({
           rel="noreferrer"
           className={cn(buttonVariants({ variant: 'outline' }))}
         >
-          Open listing <ExternalLink />
+          <UiText message={'Open listing'} /> <ExternalLink />
         </a>
       </div>
     </CardContent>
@@ -111,13 +112,15 @@ export const ApplicationMetadata = ({
     <Card>
       <CardHeader className="flex-row items-center gap-2 pb-0">
         <FileText className="size-4 text-primary" />
-        <CardTitle>Application details</CardTitle>
+        <CardTitle>
+          <UiText message={'Application details'} />
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <dl className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <Detail label="Target stage">
             <Badge variant="outline">
-              {formatLabel(application.targetStage)}
+              <UiText message={formatLabel(application.targetStage)} />
             </Badge>
           </Detail>
           <Detail label="Personal priority">
@@ -126,10 +129,10 @@ export const ApplicationMetadata = ({
               : formatLabel(application.personalPriority)}
           </Detail>
           <Detail label="Follow up">
-            {formatDateTime(application.followUpAt)}
+            <UiDateTime value={application.followUpAt} />
           </Detail>
           <Detail label="Applied">
-            {formatDateTime(application.appliedAt)}
+            <UiDateTime value={application.appliedAt} />
           </Detail>
         </dl>
       </CardContent>
@@ -137,7 +140,9 @@ export const ApplicationMetadata = ({
     <Card>
       <CardHeader className="flex-row items-center gap-2 pb-0">
         <Tags className="size-4 text-primary" />
-        <CardTitle>Registry metadata</CardTitle>
+        <CardTitle>
+          <UiText message={'Registry metadata'} />
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <dl className="mt-5 grid gap-5">
@@ -147,10 +152,10 @@ export const ApplicationMetadata = ({
           <Detail label="Version">{application.version}</Detail>
           <Detail label="Revision">{application.updatedRevision}</Detail>
           <Detail label="Created">
-            {formatDateTime(application.createdAt)}
+            <UiDateTime value={application.createdAt} />
           </Detail>
           <Detail label="Updated">
-            {formatDateTime(application.updatedAt)}
+            <UiDateTime value={application.updatedAt} />
           </Detail>
         </dl>
       </CardContent>
@@ -176,7 +181,9 @@ export const ApplicationCompensation = ({
     <Card className="mt-4">
       <CardHeader className="flex-row flex-wrap items-center gap-2 pb-0">
         <CircleDollarSign className="size-4 text-primary" />
-        <CardTitle>Annual compensation</CardTitle>
+        <CardTitle>
+          <UiText message={'Annual compensation'} />
+        </CardTitle>
         <CurrencyCombobox
           includeOriginal
           value={currency}
@@ -193,7 +200,9 @@ export const ApplicationCompensation = ({
         </p>
         {error !== undefined ? (
           <Alert variant="destructive" className="mt-4">
-            <AlertTitle>Could not load compensation</AlertTitle>
+            <AlertTitle>
+              <UiText message={'Could not load compensation'} />
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : annual === undefined ? (
@@ -203,7 +212,7 @@ export const ApplicationCompensation = ({
           </div>
         ) : annual.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">
-            No annual compensation has been provided.
+            <UiText message={'No annual compensation has been provided.'} />
           </p>
         ) : (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -214,7 +223,7 @@ export const ApplicationCompensation = ({
                   className="rounded-md border border-border p-3"
                 >
                   <Badge variant="secondary" className="mb-3">
-                    {formatLabel(original.kind)}
+                    <UiText message={formatLabel(original.kind)} />
                   </Badge>
                   <AnnualCompensation
                     value={{

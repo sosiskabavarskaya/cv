@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { HostBootstrap } from './host/bootstrap'
 import { HostPreparationWorkflowProvider } from './host/preparation-workflow-provider'
+import { UiLocaleProvider } from './locale/ui-locale'
 import { router } from './router'
 import './styles.css'
 
@@ -17,13 +18,15 @@ if (root === null) {
 ReactDOM.createRoot(root).render(
   <React.StrictMode>
     <RegistryProvider>
-      <HostBootstrap>
-        <TooltipProvider delay={400}>
-          <HostPreparationWorkflowProvider>
-            <RouterProvider router={router} />
-          </HostPreparationWorkflowProvider>
-        </TooltipProvider>
-      </HostBootstrap>
+      <UiLocaleProvider>
+        <HostBootstrap>
+          <TooltipProvider delay={400}>
+            <HostPreparationWorkflowProvider>
+              <RouterProvider router={router} />
+            </HostPreparationWorkflowProvider>
+          </TooltipProvider>
+        </HostBootstrap>
+      </UiLocaleProvider>
     </RegistryProvider>
   </React.StrictMode>
 )

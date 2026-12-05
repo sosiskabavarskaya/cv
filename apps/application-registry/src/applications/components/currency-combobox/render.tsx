@@ -1,5 +1,6 @@
 import { Combobox } from '@cv/internal-ui'
 import type * as React from 'react'
+import { useUiTranslation } from '@/locale/ui-locale'
 
 import {
   type CompensationDisplayCurrency,
@@ -86,6 +87,7 @@ export const CurrencyCombobox = ({
   triggerRef,
   className,
 }: CurrencyComboboxProps) => {
+  const translate = useUiTranslation()
   const normalizedValue =
     value === 'original' ? value : normalizedCurrencyCode(value)
   const withCurrent =
@@ -126,7 +128,7 @@ export const CurrencyCombobox = ({
       onBlur={onBlur}
       triggerRef={triggerRef}
       className={className}
-      placeholder="Select currency…"
+      placeholder={translate('Select currency…')}
       searchPlaceholder="Search currencies…"
       emptyLabel="No currency found."
       onValueChange={(nextValue) => {

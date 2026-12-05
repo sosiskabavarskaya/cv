@@ -11,6 +11,7 @@ import {
   FormMessage,
 } from '@cv/internal-forms'
 import { useFormContext } from 'react-hook-form'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import { formatLabel } from '../../../lib/format'
 import { currencyInputStep } from '../../model/currency'
@@ -20,14 +21,17 @@ import type {
   NewApplicationFormOutput,
 } from './schema'
 
-const optionsFrom = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: formatLabel(value) }))
+const optionsFrom = (
+  values: readonly string[],
+  translate: (message: string) => string
+) => values.map((value) => ({ value, label: translate(formatLabel(value)) }))
 
 export const NewApplicationFields = ({
   pending,
 }: {
   readonly pending: boolean
 }) => {
+  const translate = useUiTranslation()
   const form = useFormContext<
     NewApplicationFormInput,
     undefined,
@@ -41,7 +45,9 @@ export const NewApplicationFields = ({
         name="company"
         render={({ field }) => (
           <FormItem>
-            <FormLabel required>Company</FormLabel>
+            <FormLabel required>
+              <UiText message={'Company'} />
+            </FormLabel>
             <FormInput {...field} disabled={pending} />
             <FormMessage />
           </FormItem>
@@ -52,7 +58,9 @@ export const NewApplicationFields = ({
         name="role"
         render={({ field }) => (
           <FormItem>
-            <FormLabel required>Role</FormLabel>
+            <FormLabel required>
+              <UiText message={'Role'} />
+            </FormLabel>
             <FormInput {...field} disabled={pending} />
             <FormMessage />
           </FormItem>
@@ -63,7 +71,9 @@ export const NewApplicationFields = ({
         name="postingUrl"
         render={({ field }) => (
           <FormItem className="sm:col-span-2">
-            <FormLabel required>Posting URL</FormLabel>
+            <FormLabel required>
+              <UiText message={'Posting URL'} />
+            </FormLabel>
             <FormInput {...field} type="url" disabled={pending} />
             <FormMessage />
           </FormItem>
@@ -74,7 +84,9 @@ export const NewApplicationFields = ({
         name="location"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Location</FormLabel>
+            <FormLabel>
+              <UiText message={'Location'} />
+            </FormLabel>
             <FormInput {...field} disabled={pending} />
             <FormMessage />
           </FormItem>
@@ -85,14 +97,16 @@ export const NewApplicationFields = ({
         name="applicationStatus"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Status</FormLabel>
+            <FormLabel>
+              <UiText message={'Status'} />
+            </FormLabel>
             <FormCombobox
               value={field.value}
               onValueChange={(value) => {
                 if (value !== null) field.onChange(value)
               }}
-              options={optionsFrom(applicationStatusValues)}
-              ariaLabel="Application status"
+              options={optionsFrom(applicationStatusValues, translate)}
+              ariaLabel={translate('Application status')}
               disabled={pending}
               name={field.name}
               onBlur={field.onBlur}
@@ -107,14 +121,16 @@ export const NewApplicationFields = ({
         name="targetStage"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Target stage</FormLabel>
+            <FormLabel>
+              <UiText message={'Target stage'} />
+            </FormLabel>
             <FormCombobox
               value={field.value}
               onValueChange={(value) => {
                 if (value !== null) field.onChange(value)
               }}
-              options={optionsFrom(targetStageValues)}
-              ariaLabel="Target stage"
+              options={optionsFrom(targetStageValues, translate)}
+              ariaLabel={translate('Target stage')}
               disabled={pending}
               name={field.name}
               onBlur={field.onBlur}
@@ -127,9 +143,15 @@ export const NewApplicationFields = ({
 
       <div className="rounded-md border border-border bg-muted/35 p-4 sm:col-span-2">
         <div className="mb-3">
-          <p className="text-sm font-semibold">Annual compensation</p>
+          <p className="text-sm font-semibold">
+            <UiText message={'Annual compensation'} />
+          </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Original values only; no currency conversion is applied.
+            <UiText
+              message={
+                'Original values only; no currency conversion is applied.'
+              }
+            />
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-[8rem_1fr_1fr]">
@@ -138,10 +160,12 @@ export const NewApplicationFields = ({
             name="currencyCode"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Currency</FormLabel>
+                <FormLabel>
+                  <UiText message={'Currency'} />
+                </FormLabel>
                 <CurrencyCombobox
                   value={field.value}
-                  ariaLabel="Annual compensation currency"
+                  ariaLabel={translate('Annual compensation currency')}
                   disabled={pending}
                   onValueChange={field.onChange}
                 />
@@ -154,7 +178,9 @@ export const NewApplicationFields = ({
             name="annualFrom"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>From</FormLabel>
+                <FormLabel>
+                  <UiText message={'From'} />
+                </FormLabel>
                 <FormInput
                   {...field}
                   type="number"
@@ -171,7 +197,9 @@ export const NewApplicationFields = ({
             name="annualTo"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>To</FormLabel>
+                <FormLabel>
+                  <UiText message={'To'} />
+                </FormLabel>
                 <FormInput
                   {...field}
                   type="number"

@@ -8,6 +8,7 @@ import {
   Layer,
   Schedule,
   Semaphore,
+  SubscriptionRef,
 } from 'effect'
 import * as Activity from 'effect/unstable/workflow/Activity'
 import * as DurableDeferred from 'effect/unstable/workflow/DurableDeferred'
@@ -243,6 +244,11 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
       }
     })
 
+    const jobs = yield* SubscriptionRef.get(progress.jobs)
+    const sharedResult = jobs.get(input.jobId)?.sharedResult ?? null
+    const expectedReferenceCvRevisionId =
+      sharedResult?.referenceCvRevisionId ?? null
+
     // A generation permit is held only while machine work is active. Human
     // review releases it. Shared analysis is authoritative and emitted once.
     const prepared = yield* concurrency.withJobSlot(
@@ -282,38 +288,58 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
             gateway.bootstrap(primaryInput, initialApplication)
           ),
         })
+        if (
+          cvInput === null &&
+          expectedReferenceCvRevisionId !== null &&
+          initialContext.referenceCvRevisionId !== expectedReferenceCvRevisionId
+        ) {
+          return yield* Effect.fail(
+            new PreparationWorkflowError({
+              message:
+                'The approved CV changed since the previous attempt. Start a new cover-letter workflow to use the current revision.',
+              stage: 'capture',
+            })
+          )
+        }
         yield* progress.stageShared(
           input.jobId,
           'analysis',
-          'Captured the posting. Extracting the role, responsibilities, and requirements.',
+          sharedResult === null
+            ? 'Captured the posting. Extracting the role, responsibilities, and requirements.'
+            : 'Reusing the previous job analysis.',
           initialContext.application.id
         )
-        const analysis = yield* Activity.make({
-          name: 'job-analysis',
-          success: JobAnalysisResultSchema,
-          error: PreparationWorkflowError,
-          interruptRetryPolicy: stopActivityInterruptRetries,
-          execute: withActivityTimeout(
-            'analysis',
-            '2 minutes',
-            gateway.analyze(primaryInput, initialContext)
-          ),
-        })
-        const application = yield* Activity.make({
-          name: 'enrich-application',
-          success: ApplicationSchema,
-          error: PreparationWorkflowError,
-          interruptRetryPolicy: stopActivityInterruptRetries,
-          execute: withActivityTimeout(
-            'application',
-            '30 seconds',
-            gateway.enrichApplication(
-              primaryInput,
-              initialContext,
-              analysis.analysis
-            )
-          ),
-        })
+        const analysis =
+          sharedResult?.analysis ??
+          (yield* Activity.make({
+            name: 'job-analysis',
+            success: JobAnalysisResultSchema,
+            error: PreparationWorkflowError,
+            interruptRetryPolicy: stopActivityInterruptRetries,
+            execute: withActivityTimeout(
+              'analysis',
+              '2 minutes',
+              gateway.analyze(primaryInput, initialContext)
+            ),
+          }))
+        const application =
+          sharedResult === null
+            ? yield* Activity.make({
+                name: 'enrich-application',
+                success: ApplicationSchema,
+                error: PreparationWorkflowError,
+                interruptRetryPolicy: stopActivityInterruptRetries,
+                execute: withActivityTimeout(
+                  'application',
+                  '30 seconds',
+                  gateway.enrichApplication(
+                    primaryInput,
+                    initialContext,
+                    analysis.analysis
+                  )
+                ),
+              })
+            : initialContext.application
         yield* progress.identify(input.jobId, {
           applicationId: application.id,
           company: analysis.analysis.company,
@@ -323,21 +349,38 @@ const executePreparation = Effect.fn('PrepareApplication.run')(
         yield* progress.stageShared(
           input.jobId,
           'evidence',
-          'Mapping requirements to reviewed evidence.',
+          sharedResult === null
+            ? 'Mapping requirements to reviewed evidence.'
+            : 'Reusing the previous evidence plan.',
           application.id
         )
-        const evidence = yield* Activity.make({
-          name: 'evidence-plan',
-          success: EvidencePlanResultSchema,
-          error: PreparationWorkflowError,
-          interruptRetryPolicy: stopActivityInterruptRetries,
-          execute: withActivityTimeout(
-            'evidence',
-            '2 minutes',
-            gateway.planEvidence(primaryInput, context, analysis.analysis)
-          ),
+        const evidence =
+          sharedResult?.evidence ??
+          (yield* Activity.make({
+            name: 'evidence-plan',
+            success: EvidencePlanResultSchema,
+            error: PreparationWorkflowError,
+            interruptRetryPolicy: stopActivityInterruptRetries,
+            execute: withActivityTimeout(
+              'evidence',
+              '2 minutes',
+              gateway.planEvidence(primaryInput, context, analysis.analysis)
+            ),
+          }))
+        yield* progress.recordSharedResult(input.jobId, {
+          analysis,
+          evidence,
+          referenceCvRevisionId: context.referenceCvRevisionId,
+          target: {
+            _tag: 'ExistingApplication',
+            applicationId: application.id,
+            factsReleaseId: context.factsReleaseId,
+            jobSnapshotId: context.jobSnapshot.id,
+            url: input.target.url,
+          },
         })
-        const sharedMetadata = [analysis.metadata, evidence.metadata]
+        const sharedMetadata =
+          sharedResult === null ? [analysis.metadata, evidence.metadata] : []
         const cvSaved =
           cvInput === null
             ? null

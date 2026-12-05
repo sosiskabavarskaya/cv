@@ -8,6 +8,7 @@ import {
   DialogTitle,
   Input,
 } from '@cv/internal-ui'
+import { UiText } from '@/locale/ui-locale'
 
 import type { SavedViewCopy } from './saved-view-model'
 
@@ -61,7 +62,7 @@ export const SavedViewDialog = ({
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          Cancel
+          <UiText message={'Cancel'} />
         </Button>
         <Button type="button" onClick={onSubmit}>
           {mode === 'rename' ? 'Rename view' : 'Save view'}

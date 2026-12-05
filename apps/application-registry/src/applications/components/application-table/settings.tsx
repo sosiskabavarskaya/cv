@@ -11,6 +11,7 @@ import {
 } from '@cv/internal-ui'
 import type { Table as TanStackTable } from '@tanstack/react-table'
 import { Check, Rows3, Settings2 } from 'lucide-react'
+import { UiText } from '@/locale/ui-locale'
 
 export type TableDensity = 'compact' | 'comfortable' | 'spacious'
 
@@ -28,14 +29,14 @@ export const TableSettings = ({
       render={
         <Button type="button" variant="ghost" size="sm">
           <Settings2 />
-          View
+          <UiText message={'View'} />
         </Button>
       }
     />
     <DropdownMenuContent align="end" className="w-64">
       <DropdownMenuLabel className="flex items-center gap-2">
         <Rows3 className="size-4" />
-        Table density
+        <UiText message={'Table density'} />
       </DropdownMenuLabel>
       {(
         [
@@ -58,12 +59,14 @@ export const TableSettings = ({
                 : 'absolute left-2 opacity-0'
             }
           />
-          {label}
+          <UiText message={label} />
         </DropdownMenuItem>
       ))}
 
       <DropdownMenuSeparator />
-      <DropdownMenuLabel>Columns</DropdownMenuLabel>
+      <DropdownMenuLabel>
+        <UiText message={'Columns'} />
+      </DropdownMenuLabel>
       {table.getAllLeafColumns().map((column) => {
         if (!column.getCanHide()) return null
         const title =
@@ -76,7 +79,9 @@ export const TableSettings = ({
             checked={column.getIsVisible()}
             onCheckedChange={(checked) => column.toggleVisibility(checked)}
           >
-            <span className="truncate">{title}</span>
+            <span className="truncate">
+              <UiText message={title} />
+            </span>
           </DropdownMenuCheckboxItem>
         )
       })}

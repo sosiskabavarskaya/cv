@@ -44,6 +44,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type React from 'react'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import type {
   BatchPreparationForm,
@@ -97,7 +98,7 @@ const DocumentChoice = ({
     <span className="grid min-w-0 gap-1">
       <span className="flex items-center gap-2 font-medium">
         <Icon className="size-4 text-muted-foreground" />
-        {label}
+        <UiText message={label} />
       </span>
       <span className="text-sm/6 text-muted-foreground">{description}</span>
     </span>
@@ -130,7 +131,10 @@ const UrlFeedback = ({
             <Check className="mt-0.5 size-3.5 shrink-0" />
           )}
           <span>
-            <strong>Line {row.line}:</strong> {row.message}
+            <strong>
+              <UiText message={'Line'} /> {row.line}:
+            </strong>{' '}
+            {row.message}
           </span>
         </div>
       ))}
@@ -163,7 +167,9 @@ const PreflightRow = ({
       )}
     </span>
     <div className="grid gap-0.5">
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-sm font-medium">
+        <UiText message={label} />
+      </p>
       <p className="text-xs/5 text-muted-foreground">{description}</p>
     </div>
   </div>
@@ -173,6 +179,7 @@ export type NewWorkflowScreenProps = {
   readonly canStart: boolean
   readonly existingApplication: {
     readonly applicationId: string
+    readonly approvedCv: boolean
     readonly company: string
     readonly contextMessage: string
     readonly contextStatus: 'waiting-for-locale' | 'loading' | 'ready' | 'error'
@@ -221,14 +228,18 @@ export const NewWorkflowScreen = ({
   targetsValid,
   tooLarge,
 }: NewWorkflowScreenProps) => {
+  const translate = useUiTranslation()
+  const includeCv = existingApplication === null || form.includeCv
+  const canChooseCv = existingApplication?.approvedCv === true || !includeCv
   const settingsValid =
+    (includeCv || form.includeCoverLetter) &&
     form.locale.length > 0 &&
     localeError === null &&
     (!form.includeCoverLetter || form.prompt.trim().length > 0) &&
     promptCharactersRemaining >= 0
   const reviewReady =
     targetsValid && targetContextReady && settingsValid && guidanceReady
-  const artifactsPerTarget = form.includeCoverLetter ? 2 : 1
+  const artifactsPerTarget = Number(includeCv) + Number(form.includeCoverLetter)
   const targetCount = targetUrls.length
   const goTo = (nextStep: number) => {
     if (starting) return
@@ -261,7 +272,7 @@ export const NewWorkflowScreen = ({
         onValueChange={goTo}
         className="rounded-xl border border-border bg-card p-4 sm:p-6"
       >
-        <StepperList aria-label="New workflow steps">
+        <StepperList aria-label={translate('New workflow steps')}>
           <StepperItem
             step={1}
             status={step > 1 ? 'complete' : undefined}
@@ -269,9 +280,11 @@ export const NewWorkflowScreen = ({
           >
             <StepperTrigger>
               <StepperIndicator />
-              <StepperTitle>Targets</StepperTitle>
+              <StepperTitle>
+                <UiText message={'Targets'} />
+              </StepperTitle>
               <StepperDescription className="hidden sm:inline">
-                Choose the work
+                <UiText message={'Choose the work'} />
               </StepperDescription>
             </StepperTrigger>
             <StepperSeparator />
@@ -279,9 +292,11 @@ export const NewWorkflowScreen = ({
           <StepperItem step={2} disabled={starting || !targetsValid}>
             <StepperTrigger>
               <StepperIndicator />
-              <StepperTitle>Document</StepperTitle>
+              <StepperTitle>
+                <UiText message={'Document'} />
+              </StepperTitle>
               <StepperDescription className="hidden sm:inline">
-                Configure output
+                <UiText message={'Configure output'} />
               </StepperDescription>
             </StepperTrigger>
             <StepperSeparator />
@@ -289,9 +304,11 @@ export const NewWorkflowScreen = ({
           <StepperItem step={3} disabled={starting || !reviewReady}>
             <StepperTrigger>
               <StepperIndicator />
-              <StepperTitle>Confirm</StepperTitle>
+              <StepperTitle>
+                <UiText message={'Confirm'} />
+              </StepperTitle>
               <StepperDescription className="hidden sm:inline">
-                Run preflight
+                <UiText message={'Run preflight'} />
               </StepperDescription>
             </StepperTrigger>
           </StepperItem>
@@ -317,7 +334,7 @@ export const NewWorkflowScreen = ({
                   <Field>
                     <div className="flex items-center justify-between gap-3">
                       <FieldLabel htmlFor="workflow-posting-urls">
-                        Job posting URLs
+                        <UiText message={'Job posting URLs'} />
                       </FieldLabel>
                       <span className="text-xs tabular-nums text-muted-foreground">
                         {targetCount} unique target
@@ -354,7 +371,7 @@ export const NewWorkflowScreen = ({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-xs font-medium uppercase tracking-wide text-primary">
-                        Existing application
+                        <UiText message={'Existing application'} />
                       </p>
                       <h2 className="mt-1 text-lg font-semibold">
                         {existingApplication.company}
@@ -369,7 +386,7 @@ export const NewWorkflowScreen = ({
                       rel="noreferrer"
                       className="max-w-full break-all text-xs text-primary underline-offset-4 hover:underline"
                     >
-                      Open posting
+                      <UiText message={'Open posting'} />
                     </a>
                   </div>
                   <p
@@ -394,9 +411,12 @@ export const NewWorkflowScreen = ({
               {!tooLarge ? null : (
                 <Alert variant="destructive">
                   <CircleAlert />
-                  <AlertTitle>Batch limit exceeded</AlertTitle>
+                  <AlertTitle>
+                    <UiText message={'Batch limit exceeded'} />
+                  </AlertTitle>
                   <AlertDescription>
-                    Remove {targetCount - maximumPreparationBatchSize} URL
+                    <UiText message={'Remove'} />{' '}
+                    {targetCount - maximumPreparationBatchSize} URL
                     {targetCount - maximumPreparationBatchSize === 1 ? '' : 's'}{' '}
                     to continue.
                   </AlertDescription>
@@ -405,7 +425,7 @@ export const NewWorkflowScreen = ({
             </CardContent>
             <CardFooter className="justify-end px-0 pt-6">
               <Button disabled={!targetsValid} onClick={() => onStepChange(2)}>
-                Continue
+                <UiText message={'Continue'} />
                 <ArrowRight />
               </Button>
             </CardFooter>
@@ -416,7 +436,9 @@ export const NewWorkflowScreen = ({
           <div className="grid gap-6">
             <Card className="border-0 shadow-none">
               <CardHeader className="px-0">
-                <CardTitle>What should each job produce?</CardTitle>
+                <CardTitle>
+                  <UiText message={'What should each job produce?'} />
+                </CardTitle>
                 <CardDescription>
                   These settings apply to {targetCount}{' '}
                   {targetCount === 1 ? 'job' : 'jobs'}. They do not change the
@@ -425,20 +447,39 @@ export const NewWorkflowScreen = ({
               </CardHeader>
               <CardContent className="grid gap-6 px-0">
                 <fieldset className="grid gap-3 md:grid-cols-2">
-                  <legend className="sr-only">Documents to generate</legend>
+                  <legend className="sr-only">
+                    <UiText message={'Documents to generate'} />
+                  </legend>
                   <DocumentChoice
-                    checked
-                    description="Generate an evidence-backed, schema-valid CV candidate for each role."
-                    disabled
+                    checked={includeCv}
+                    description={translate(
+                      'Generate an evidence-backed, schema-valid CV candidate for each role.'
+                    )}
+                    disabled={!canChooseCv}
                     icon={FileText}
-                    label="Tailored CV · required"
+                    label={translate(
+                      canChooseCv ? 'Tailored CV' : 'Tailored CV · required'
+                    )}
                     value="cv"
+                    onCheckedChange={(includeCv) =>
+                      onFormChange({
+                        ...form,
+                        includeCv,
+                        includeCoverLetter:
+                          !includeCv || form.includeCoverLetter,
+                      })
+                    }
                   />
                   <DocumentChoice
                     checked={form.includeCoverLetter}
-                    description="Also generate a concise letter after the CV, grounded in that exact tailored document."
+                    description={translate(
+                      includeCv
+                        ? 'Also generate a concise letter after the CV, grounded in that exact tailored document.'
+                        : 'Write a letter based on the approved CV.'
+                    )}
+                    disabled={!includeCv}
                     icon={ScrollText}
-                    label="Cover letter"
+                    label={translate('Cover letter')}
                     value="cover-letter"
                     onCheckedChange={(includeCoverLetter) =>
                       onFormChange({ ...form, includeCoverLetter })
@@ -448,12 +489,14 @@ export const NewWorkflowScreen = ({
 
                 <Field>
                   <FieldLabel id="workflow-locale-label">
-                    Facts locale
+                    <UiText message={'Facts locale'} />
                   </FieldLabel>
                   <FieldDescription id="workflow-locale-description">
-                    Available values come from the active verified facts
-                    release. The schema still validates the selected locale at
-                    launch.
+                    <UiText
+                      message={
+                        'Available values come from the active verified facts release. The schema still validates the selected locale at launch.'
+                      }
+                    />
                   </FieldDescription>
                   <Select
                     className="max-w-sm"
@@ -462,7 +505,7 @@ export const NewWorkflowScreen = ({
                       label: localeLabel(locale),
                       value: locale,
                     }))}
-                    placeholder="Select a published locale"
+                    placeholder={translate('Select a published locale')}
                     ariaLabelledBy="workflow-locale-label"
                     ariaDescribedBy="workflow-locale-description"
                     disabled={locales.length === 0}
@@ -506,7 +549,7 @@ export const NewWorkflowScreen = ({
                   <Field>
                     <div className="flex items-center justify-between gap-3">
                       <FieldLabel htmlFor="workflow-prompt">
-                        Writing instructions
+                        <UiText message={'Writing instructions'} />
                       </FieldLabel>
                       <span
                         className={cn(
@@ -519,8 +562,11 @@ export const NewWorkflowScreen = ({
                       </span>
                     </div>
                     <FieldDescription>
-                      Describe tone, emphasis, and length for every letter in
-                      this batch.
+                      <UiText
+                        message={
+                          'Describe tone, emphasis, and length for every letter in this batch.'
+                        }
+                      />
                     </FieldDescription>
                     <Textarea
                       id="workflow-prompt"
@@ -536,37 +582,49 @@ export const NewWorkflowScreen = ({
                   </Field>
                 )}
 
-                <Collapsible className="rounded-lg border border-border">
-                  <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/50">
-                    <span className="flex items-center gap-3">
-                      <Settings2 className="size-4 text-muted-foreground" />
-                      <span>
-                        <span className="block text-sm font-medium">
-                          Advanced CV guidance
-                        </span>
-                        <span className="block text-xs text-muted-foreground">
-                          Using reviewed guidance from the active facts release
+                {includeCv ? (
+                  <Collapsible className="rounded-lg border border-border">
+                    <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/50">
+                      <span className="flex items-center gap-3">
+                        <Settings2 className="size-4 text-muted-foreground" />
+                        <span>
+                          <span className="block text-sm font-medium">
+                            <UiText message={'Advanced CV guidance'} />
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            <UiText
+                              message={
+                                'Using reviewed guidance from the active facts release'
+                              }
+                            />
+                          </span>
                         </span>
                       </span>
-                    </span>
-                    <ChevronDown className="size-4 text-muted-foreground" />
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <div className="border-t border-border p-4">
-                      {guidancePanel}
-                    </div>
-                  </CollapsibleContent>
-                </Collapsible>
+                      <ChevronDown className="size-4 text-muted-foreground" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <div className="border-t border-border p-4">
+                        {guidancePanel}
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+                ) : existingApplication?.approvedCv !== true ? (
+                  <p className="text-sm text-destructive">
+                    <UiText
+                      message={'An approved CV is required for this locale.'}
+                    />
+                  </p>
+                ) : null}
 
                 {executionEnvironment}
               </CardContent>
               <CardFooter className="justify-between px-0 pt-6">
                 <Button variant="outline" onClick={() => onStepChange(1)}>
                   <ArrowLeft />
-                  Back
+                  <UiText message={'Back'} />
                 </Button>
                 <Button disabled={!reviewReady} onClick={() => onStepChange(3)}>
-                  Review batch
+                  <UiText message={'Review batch'} />
                   <ArrowRight />
                 </Button>
               </CardFooter>
@@ -577,7 +635,9 @@ export const NewWorkflowScreen = ({
         <StepperContent step={3}>
           <div className="grid gap-5">
             <div>
-              <h2 className="text-xl font-semibold">Confirm and launch</h2>
+              <h2 className="text-xl font-semibold">
+                <UiText message={'Confirm and launch'} />
+              </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Nothing has started yet. Review the shared settings and
                 preflight checks before creating {targetCount} parallel job
@@ -588,12 +648,16 @@ export const NewWorkflowScreen = ({
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Batch summary</CardTitle>
+                  <CardTitle className="text-base">
+                    <UiText message={'Batch summary'} />
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-4">
                   <dl className="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-xs text-muted-foreground">Jobs</dt>
+                      <dt className="text-xs text-muted-foreground">
+                        <UiText message={'Jobs'} />
+                      </dt>
                       <dd className="mt-1 font-medium">
                         {targetCount} workflow target
                         {targetCount === 1 ? '' : 's'}
@@ -601,27 +665,36 @@ export const NewWorkflowScreen = ({
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">
-                        Documents
+                        <UiText message={'Documents'} />
                       </dt>
                       <dd className="mt-1 font-medium">
-                        {form.includeCoverLetter
-                          ? 'Tailored CV + cover letter'
-                          : 'Tailored CV'}
+                        <UiText
+                          message={
+                            !includeCv
+                              ? 'Cover letter'
+                              : form.includeCoverLetter
+                                ? 'Tailored CV + cover letter'
+                                : 'Tailored CV'
+                          }
+                        />
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground">Locale</dt>
+                      <dt className="text-xs text-muted-foreground">
+                        <UiText message={'Locale'} />
+                      </dt>
                       <dd className="mt-1 font-medium">
                         {form.locale || 'Not selected'}
                       </dd>
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">
-                        Execution
+                        <UiText message={'Execution'} />
                       </dt>
                       <dd className="mt-1 font-medium">
-                        {targetCount * artifactsPerTarget} artifacts · up to 2
-                        Codex calls concurrently
+                        {targetCount * artifactsPerTarget} artifact
+                        {targetCount * artifactsPerTarget === 1 ? '' : 's'} · up
+                        to 2 Codex calls concurrently
                       </dd>
                     </div>
                   </dl>
@@ -647,16 +720,16 @@ export const NewWorkflowScreen = ({
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <ListChecks className="size-4" />
-                    Preflight
+                    <UiText message={'Preflight'} />
                   </CardTitle>
                   <CardDescription>
-                    All checks must pass before launch.
+                    <UiText message={'All checks must pass before launch.'} />
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-2">
                   <PreflightRow
                     ready={targetsValid && targetContextReady}
-                    label="Workflow targets"
+                    label={translate('Workflow targets')}
                     description={
                       existingApplication === null
                         ? `${targetCount} unique, schema-valid posting URL${targetCount === 1 ? '' : 's'}`
@@ -665,7 +738,7 @@ export const NewWorkflowScreen = ({
                   />
                   <PreflightRow
                     ready={form.locale.length > 0}
-                    label="Facts release"
+                    label={translate('Facts release')}
                     description={
                       form.locale.length > 0
                         ? `Published locale ${form.locale} selected`
@@ -674,17 +747,21 @@ export const NewWorkflowScreen = ({
                   />
                   <PreflightRow
                     ready={guidanceReady}
-                    label="Generation settings"
+                    label={translate('Generation settings')}
                     description={
-                      form.includeCoverLetter
-                        ? 'CV guidance and cover-letter instructions are ready'
-                        : 'CV guidance loaded and schema-valid'
+                      !includeCv
+                        ? translate('Write a letter based on the approved CV.')
+                        : form.includeCoverLetter
+                          ? 'CV guidance and cover-letter instructions are ready'
+                          : 'CV guidance loaded and schema-valid'
                     }
                   />
                   <PreflightRow
                     ready
-                    label="Native runtime"
-                    description="Codex will run locally with bounded concurrency"
+                    label={translate('Native runtime')}
+                    description={translate(
+                      'Codex will run locally with bounded concurrency'
+                    )}
                   />
                 </CardContent>
               </Card>
@@ -693,7 +770,9 @@ export const NewWorkflowScreen = ({
             {startError === null ? null : (
               <Alert variant="destructive">
                 <CircleAlert />
-                <AlertTitle>Batch could not start</AlertTitle>
+                <AlertTitle>
+                  <UiText message={'Batch could not start'} />
+                </AlertTitle>
                 <AlertDescription>{startError}</AlertDescription>
               </Alert>
             )}
@@ -705,7 +784,7 @@ export const NewWorkflowScreen = ({
                 onClick={() => onStepChange(2)}
               >
                 <ArrowLeft />
-                Back to settings
+                <UiText message={'Back to settings'} />
               </Button>
               <Button disabled={!canStart || starting} onClick={onStart}>
                 {starting ? <Spinner aria-hidden /> : <Sparkles />}

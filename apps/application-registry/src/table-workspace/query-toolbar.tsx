@@ -8,6 +8,7 @@ import {
 import { Badge, Button } from '@cv/internal-ui'
 import { ShieldAlert } from 'lucide-react'
 import type React from 'react'
+import { UiText } from '@/locale/ui-locale'
 
 import { HeaderActions } from '../shell/header-actions'
 import type { CanonicalQueryFiltersController } from './query-filters'
@@ -56,7 +57,9 @@ export const QueryWorkspaceToolbar = ({
               {title}
             </h1>
             {loading && totalCount === undefined ? (
-              <Badge variant="outline">Loading</Badge>
+              <Badge variant="outline">
+                <UiText message={'Loading'} />
+              </Badge>
             ) : totalCount === undefined ? null : (
               <Badge variant="outline">{totalCount} total</Badge>
             )}
@@ -71,8 +74,8 @@ export const QueryWorkspaceToolbar = ({
             className="min-h-8 max-w-full whitespace-normal"
           >
             <ShieldAlert className="size-3.5" />
-            Finish or remove {filters.resolved.issues.length} incomplete or
-            invalid{' '}
+            <UiText message={'Finish or remove'} />{' '}
+            {filters.resolved.issues.length} incomplete or invalid{' '}
             {filters.resolved.issues.length === 1 ? 'filter' : 'filters'} before
             applying changes
           </Badge>
@@ -84,7 +87,9 @@ export const QueryWorkspaceToolbar = ({
             className="min-h-8 max-w-full whitespace-normal"
           >
             <ShieldAlert className="size-3.5" />
-            Invalid query URL; the table request is blocked
+            <UiText
+              message={'Invalid query URL; the table request is blocked'}
+            />
           </Badge>
         ) : null}
         {(filters.decoded.hasUnsupportedStructure ||
@@ -96,7 +101,11 @@ export const QueryWorkspaceToolbar = ({
             className="min-h-8 max-w-full whitespace-normal"
           >
             <ShieldAlert className="size-3.5" />
-            URL filters are applied, but this editor cannot display them yet
+            <UiText
+              message={
+                'URL filters are applied, but this editor cannot display them yet'
+              }
+            />
           </Badge>
         ) : null}
       </div>

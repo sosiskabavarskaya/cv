@@ -17,10 +17,10 @@ import {
   TableRow,
 } from '@cv/internal-ui'
 import { AlertCircle, History } from 'lucide-react'
+import { UiDateTime, UiText } from '@/locale/ui-locale'
 
 import { EventKindBadge } from '../../../events/components/event-kind-badge'
 import { EventPayload } from '../../../events/components/event-payload'
-import { formatDateTime } from '../../../lib/format'
 
 export const ApplicationActivitiesTable = ({
   activities,
@@ -32,7 +32,9 @@ export const ApplicationActivitiesTable = ({
   <Card className="mt-4">
     <CardHeader className="flex-row items-center gap-2 pb-0">
       <History className="size-4 text-primary" />
-      <CardTitle>Related activities</CardTitle>
+      <CardTitle>
+        <UiText message={'Related activities'} />
+      </CardTitle>
       {activities === undefined ? null : (
         <Badge variant="outline" className="ml-auto">
           {activities.length} recent
@@ -43,7 +45,9 @@ export const ApplicationActivitiesTable = ({
       {error === undefined ? null : (
         <Alert variant="destructive" className="mt-4">
           <AlertCircle />
-          <AlertTitle>Could not load related activities</AlertTitle>
+          <AlertTitle>
+            <UiText message={'Could not load related activities'} />
+          </AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -55,10 +59,18 @@ export const ApplicationActivitiesTable = ({
           <Table className="min-w-3xl table-fixed">
             <TableHeader className="sticky top-0 bg-muted">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="w-44">Occurred</TableHead>
-                <TableHead className="w-48">Activity</TableHead>
-                <TableHead>Details</TableHead>
-                <TableHead className="w-28">Revision</TableHead>
+                <TableHead className="w-44">
+                  <UiText message={'Occurred'} />
+                </TableHead>
+                <TableHead className="w-48">
+                  <UiText message={'Activity'} />
+                </TableHead>
+                <TableHead>
+                  <UiText message={'Details'} />
+                </TableHead>
+                <TableHead className="w-28">
+                  <UiText message={'Revision'} />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -85,7 +97,7 @@ export const ApplicationActivitiesTable = ({
                 : activities.map((activity) => (
                     <TableRow key={activity.id}>
                       <TableCell className="align-top text-xs text-muted-foreground">
-                        {formatDateTime(activity.occurredAt)}
+                        <UiDateTime value={activity.occurredAt} />
                       </TableCell>
                       <TableCell className="align-top">
                         <EventKindBadge kind={activity.kind} />
@@ -109,7 +121,11 @@ export const ApplicationActivitiesTable = ({
                     colSpan={4}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
-                    No activities have been issued for this application.
+                    <UiText
+                      message={
+                        'No activities have been issued for this application.'
+                      }
+                    />
                   </TableCell>
                 </TableRow>
               ) : null}

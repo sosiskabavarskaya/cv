@@ -7,6 +7,7 @@ import {
   type SelectOption,
 } from '@cv/internal-ui'
 import type { ReactNode } from 'react'
+import { UiText, useUiTranslation } from '@/locale/ui-locale'
 
 import {
   addDocumentArrayItem,
@@ -243,6 +244,7 @@ const ReviewedContactList = ({
   readonly mutations: DocumentMutationHandlers
   readonly reviewed?: ReadonlyArray<ReviewedContact>
 }) => {
+  const translate = useUiTranslation()
   const path = ['person', 'contacts'] as const
   const selected = new Set(contacts.map(contactKey))
   const available = reviewed.filter(
@@ -277,7 +279,7 @@ const ReviewedContactList = ({
       </EntityList>
       <ReviewedFactSelect
         disabled={disabled}
-        label="Add reviewed contact"
+        label={translate('Add reviewed contact')}
         onSelect={(id) => {
           const source = available.find(
             (contact) => reviewedContactKey(contact) === id
@@ -307,6 +309,7 @@ const ExperienceEditor = ({
   mutations,
   reviewed,
 }: CvEditorSectionProps) => {
+  const translate = useUiTranslation()
   const path = ['experience'] as const
   const available = missingById(reviewed?.experience ?? [], document.experience)
 
@@ -319,20 +322,20 @@ const ExperienceEditor = ({
               className="h-7 w-40 text-right text-xs"
               disabled={disabled}
               issues={issuesAt(issues, ['experienceDuration'])}
-              label="Experience duration"
+              label={translate('Experience duration')}
               onChange={(value) =>
                 mutations.onEdit(
                   ['experienceDuration'],
                   value.trim().length === 0 ? undefined : value
                 )
               }
-              placeholder="e.g. 8+ years"
+              placeholder={translate('e.g. 8+ years')}
               tone="meta"
               value={document.experienceDuration ?? ''}
             />
             <ReviewedFactSelect
               disabled={disabled || document.experience.length >= 10}
-              label="Add reviewed experience"
+              label={translate('Add reviewed experience')}
               onSelect={(id) => {
                 const source = available.find((item) => item.id === id)
                 const role = source?.roles[0]
@@ -357,7 +360,7 @@ const ExperienceEditor = ({
           </div>
         }
       >
-        Experience
+        <UiText message={'Experience'} />
       </SectionHeading>
       <EntityList
         ariaLabel="Reorder experience"
@@ -419,7 +422,7 @@ const ExperienceEditor = ({
                     value.trim().length === 0 ? undefined : value
                   )
                 }
-                placeholder="Optional role summary"
+                placeholder={translate('Optional role summary')}
                 value={entry.summary ?? ''}
               />
               <BulletListEditor
@@ -427,7 +430,7 @@ const ExperienceEditor = ({
                 issuesForIndex={(highlightIndex) =>
                   issuesAt(issues, [...highlightsPath, highlightIndex])
                 }
-                label="Highlight"
+                label={translate('Highlight')}
                 onAdd={() =>
                   addDocumentArrayItem(
                     mutations,
@@ -466,7 +469,7 @@ const ExperienceEditor = ({
               />
               <div className="mt-2 grid gap-1 sm:grid-cols-[6rem_minmax(0,1fr)] sm:items-center">
                 <span className="px-1 text-xs text-muted-foreground">
-                  Technologies
+                  <UiText message={'Technologies'} />
                 </span>
                 <ReviewedMultiChoice
                   disabled={disabled}
@@ -494,6 +497,7 @@ const ProjectsEditor = ({
   mutations,
   reviewed,
 }: CvEditorSectionProps) => {
+  const translate = useUiTranslation()
   const path = ['projects'] as const
   const available = missingById(reviewed?.projects ?? [], document.projects)
 
@@ -503,7 +507,7 @@ const ProjectsEditor = ({
         action={
           <ReviewedFactSelect
             disabled={disabled || document.projects.length >= 8}
-            label="Add reviewed project"
+            label={translate('Add reviewed project')}
             onSelect={(id) => {
               const source = available.find((item) => item.id === id)
               if (source === undefined) return
@@ -528,7 +532,7 @@ const ProjectsEditor = ({
           />
         }
       >
-        Projects
+        <UiText message={'Projects'} />
       </SectionHeading>
       <EntityList
         ariaLabel="Reorder projects"
@@ -565,7 +569,9 @@ const ProjectsEditor = ({
                 onChange={(value) =>
                   mutations.onEdit([...projectPath, 'summary'], value)
                 }
-                placeholder="What the project does and why it matters"
+                placeholder={translate(
+                  'What the project does and why it matters'
+                )}
                 value={project.summary}
               />
               <BulletListEditor
@@ -573,7 +579,7 @@ const ProjectsEditor = ({
                 issuesForIndex={(highlightIndex) =>
                   issuesAt(issues, [...highlightsPath, highlightIndex])
                 }
-                label="Highlight"
+                label={translate('Highlight')}
                 onAdd={() =>
                   addDocumentArrayItem(
                     mutations,
@@ -612,7 +618,7 @@ const ProjectsEditor = ({
               />
               <div className="mt-2 grid gap-1 sm:grid-cols-[6rem_minmax(0,1fr)] sm:items-center">
                 <span className="px-1 text-xs text-muted-foreground">
-                  Technologies
+                  <UiText message={'Technologies'} />
                 </span>
                 <ReviewedMultiChoice
                   disabled={disabled}
@@ -627,7 +633,7 @@ const ProjectsEditor = ({
                 {(source?.links.length ?? 0) === 0 ? null : (
                   <>
                     <span className="px-1 text-xs text-muted-foreground">
-                      Links
+                      <UiText message={'Links'} />
                     </span>
                     <Combobox
                       ariaLabel={`Project links ${index + 1}`}
@@ -651,7 +657,7 @@ const ProjectsEditor = ({
                         label: link.label,
                         value: link.url,
                       }))}
-                      placeholder="Select reviewed links…"
+                      placeholder={translate('Select reviewed links…')}
                       value={selectedLinks}
                     />
                   </>
@@ -672,6 +678,7 @@ const SkillsEditor = ({
   mutations,
   reviewed,
 }: CvEditorSectionProps) => {
+  const translate = useUiTranslation()
   const path = ['skills'] as const
   const available = missingById(reviewed?.skillGroups ?? [], document.skills)
 
@@ -681,7 +688,7 @@ const SkillsEditor = ({
         action={
           <ReviewedFactSelect
             disabled={disabled || document.skills.length >= 10}
-            label="Add reviewed skill group"
+            label={translate('Add reviewed skill group')}
             onSelect={(id) => {
               const source = available.find((item) => item.id === id)
               if (source === undefined) return
@@ -698,7 +705,7 @@ const SkillsEditor = ({
           />
         }
       >
-        Skills
+        <UiText message={'Skills'} />
       </SectionHeading>
       <EntityList
         ariaLabel="Reorder skill groups"
@@ -748,6 +755,7 @@ const EducationEditor = ({
   mutations,
   reviewed,
 }: CvEditorSectionProps) => {
+  const translate = useUiTranslation()
   const path = ['education'] as const
   const available = missingById(reviewed?.education ?? [], document.education)
 
@@ -757,7 +765,7 @@ const EducationEditor = ({
         action={
           <ReviewedFactSelect
             disabled={disabled || document.education.length >= 6}
-            label="Add reviewed education"
+            label={translate('Add reviewed education')}
             onSelect={(id) => {
               const source = available.find((item) => item.id === id)
               if (source === undefined) return
@@ -779,7 +787,7 @@ const EducationEditor = ({
           />
         }
       >
-        Education
+        <UiText message={'Education'} />
       </SectionHeading>
       <EntityList
         ariaLabel="Reorder education"
@@ -828,7 +836,7 @@ const EducationEditor = ({
                 issuesForIndex={(detailIndex) =>
                   issuesAt(issues, [...detailsPath, detailIndex])
                 }
-                label="Detail"
+                label={translate('Detail')}
                 onAdd={() =>
                   addDocumentArrayItem(
                     mutations,
@@ -880,6 +888,7 @@ const AdditionalSectionsEditor = ({
   mutations,
   reviewed,
 }: CvEditorSectionProps) => {
+  const translate = useUiTranslation()
   const path = ['additionalSections'] as const
   const available = missingById(
     reviewed?.additionalSectionItems ?? [],
@@ -892,7 +901,7 @@ const AdditionalSectionsEditor = ({
         action={
           <ReviewedFactSelect
             disabled={disabled || document.additionalSections.length >= 6}
-            label="Add reviewed detail"
+            label={translate('Add reviewed detail')}
             onSelect={(id) => {
               const source = available.find((item) => item.id === id)
               if (source === undefined) return
@@ -914,7 +923,7 @@ const AdditionalSectionsEditor = ({
           />
         }
       >
-        Additional sections
+        <UiText message={'Additional sections'} />
       </SectionHeading>
       <EntityList
         ariaLabel="Reorder additional sections"
@@ -970,7 +979,7 @@ const AdditionalSectionsEditor = ({
                             value.trim().length === 0 ? undefined : value
                           )
                         }
-                        placeholder="Optional title"
+                        placeholder={translate('Optional title')}
                         tone="subtitle"
                         value={item.title ?? ''}
                       />

@@ -7,6 +7,7 @@ import {
 } from '@cv/internal-ui'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import * as React from 'react'
+import { UiText } from '@/locale/ui-locale'
 
 import type {
   RegistryConnection,
@@ -78,7 +79,7 @@ export const RegistryConnectionForm = ({
     >
       <div className="grid gap-2 text-sm">
         <label className="font-medium" htmlFor={originId}>
-          Registry API base URL
+          <UiText message={'Registry API base URL'} />
         </label>
         <Input
           aria-describedby={`${originId}-description`}
@@ -95,14 +96,16 @@ export const RegistryConnectionForm = ({
           className="text-xs text-muted-foreground"
           id={`${originId}-description`}
         >
-          Requests use this Registry&apos;s authenticated API.
+          <UiText message={"Requests use this Registry's authenticated API."} />
         </span>
       </div>
       <div className="grid gap-2 text-sm">
         <label className="font-medium" htmlFor={tokenId}>
-          {tokenRequired
-            ? 'Registry bearer token'
-            : 'New Registry bearer token'}
+          {tokenRequired ? (
+            <UiText message={'Registry bearer token'} />
+          ) : (
+            <UiText message={'New Registry bearer token'} />
+          )}
         </label>
         <Input
           aria-describedby={
@@ -121,14 +124,16 @@ export const RegistryConnectionForm = ({
             className="text-xs text-muted-foreground"
             id={`${tokenId}-description`}
           >
-            Leave blank to keep the current token.
+            <UiText message={'Leave blank to keep the current token.'} />
           </span>
         )}
       </div>
       {error === null ? null : (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Could not update the connection</AlertTitle>
+          <AlertTitle>
+            <UiText message={'Could not update the connection'} />
+          </AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -146,7 +151,7 @@ export const RegistryConnectionForm = ({
             type="button"
             variant="outline"
           >
-            Cancel
+            <UiText message={'Cancel'} />
           </Button>
         )}
         {configuration.resettable && resetConnection !== undefined ? (
@@ -159,7 +164,7 @@ export const RegistryConnectionForm = ({
             {operation === 'reset' ? (
               <>
                 <LoaderCircle className="animate-spin" />
-                Forgetting saved connection…
+                <UiText message={'Forgetting saved connection…'} />
               </>
             ) : (
               'Forget saved connection'
@@ -170,7 +175,7 @@ export const RegistryConnectionForm = ({
           {operation === 'save' ? (
             <>
               <LoaderCircle className="animate-spin" />
-              Testing and saving…
+              <UiText message={'Testing and saving…'} />
             </>
           ) : (
             submitLabel

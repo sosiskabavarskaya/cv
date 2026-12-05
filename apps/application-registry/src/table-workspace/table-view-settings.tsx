@@ -1,6 +1,7 @@
 import { Button } from '@cv/internal-ui'
 import type { Table as TanStackTable } from '@tanstack/react-table'
 import { Check, Rows3 } from 'lucide-react'
+import { UiText } from '@/locale/ui-locale'
 
 import type { TableDensity } from './saved-view-model'
 
@@ -22,10 +23,12 @@ export const TableViewSettings = <Row,>({
   <div className="border-b border-border p-3">
     <div className="flex items-center gap-2">
       <Rows3 className="size-4 text-muted-foreground" />
-      <p className="text-sm font-semibold">Table view</p>
+      <p className="text-sm font-semibold">
+        <UiText message={'Table view'} />
+      </p>
     </div>
     <p className="mt-3 text-xs font-medium text-muted-foreground">
-      Row density
+      <UiText message={'Row density'} />
     </p>
     <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-md bg-muted p-1">
       {densityOptions.map(([value, label]) => (
@@ -38,11 +41,13 @@ export const TableViewSettings = <Row,>({
           className="h-7 px-1.5 text-[0.6875rem]"
           onClick={() => onDensityChange(value)}
         >
-          {label}
+          <UiText message={label} />
         </Button>
       ))}
     </div>
-    <p className="mt-3 text-xs font-medium text-muted-foreground">Columns</p>
+    <p className="mt-3 text-xs font-medium text-muted-foreground">
+      <UiText message={'Columns'} />
+    </p>
     <div className="mt-1.5 grid max-h-36 grid-cols-2 gap-1 overflow-y-auto">
       {table.getAllLeafColumns().map((column) => {
         if (!column.getCanHide()) return null
@@ -61,7 +66,9 @@ export const TableViewSettings = <Row,>({
             <span className="flex size-4 shrink-0 items-center justify-center rounded-sm border border-border bg-card">
               {column.getIsVisible() ? <Check className="size-3" /> : null}
             </span>
-            <span className="truncate">{title}</span>
+            <span className="truncate">
+              <UiText message={title} />
+            </span>
           </button>
         )
       })}

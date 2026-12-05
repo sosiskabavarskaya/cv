@@ -1,5 +1,6 @@
 import { Button } from '@cv/internal-ui'
 import { AlertCircle, Check, RefreshCw, X } from 'lucide-react'
+import { UiText } from '@/locale/ui-locale'
 
 import { useApplicationRowEditor } from '../row-editor'
 
@@ -56,7 +57,7 @@ export const RowEditorActions = ({ company }: { readonly company: string }) => {
               onClick={reloadLatest}
             >
               <RefreshCw />
-              Reload latest row
+              <UiText message={'Reload latest row'} />
             </Button>
           ) : null}
         </div>

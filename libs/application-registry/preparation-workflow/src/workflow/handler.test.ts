@@ -6,13 +6,24 @@ import type {
   JobPostingSnapshot,
 } from '@cv/application-registry-entity'
 import type { FactsCatalogueV1 } from '@cv/contracts/facts'
-import { Effect, Fiber, Layer, Option, Stream, SubscriptionRef } from 'effect'
+import {
+  Crypto,
+  Effect,
+  Exit,
+  Fiber,
+  Layer,
+  Option,
+  Stream,
+  SubscriptionRef,
+} from 'effect'
 import * as DurableDeferred from 'effect/unstable/workflow/DurableDeferred'
 import * as WorkflowEngine from 'effect/unstable/workflow/WorkflowEngine'
 
+import { retryAiWorkflowJob } from '../commands/start'
 import {
   type PreparationBootstrap,
   type PreparationJobInput,
+  PreparationWorkflowError,
   PrepareApplicationWorkflow,
   preparationApprovalDeferred,
   type SavedCandidate,
@@ -207,29 +218,40 @@ const input: PreparationJobInput = {
   },
 }
 
-const makeLayer = (gateway: PreparationGatewayService) =>
-  preparationWorkflowLayer.pipe(
+const makeLayer = (gateway: PreparationGatewayService) => {
+  let nextId = 0
+  return preparationWorkflowLayer.pipe(
     Layer.provideMerge(
       Layer.mergeAll(
         Layer.succeed(PreparationGateway, gateway),
+        Layer.succeed(
+          Crypto.Crypto,
+          Crypto.make({
+            digest: (_algorithm, bytes) => Effect.succeed(bytes),
+            randomBytes: (size) => new Uint8Array(size).fill(++nextId),
+          })
+        ),
         preparationProgressLayer,
         preparationConcurrencyLayer
       )
     ),
     Layer.provideMerge(WorkflowEngine.layerMemory)
   )
+}
 
 describe('job-first preparation workflow', () => {
-  test('waits for the accepted CV and binds the cover letter to that exact revision', async () => {
+  test('retries a failed cover letter against the same approved CV without regenerating shared work', async () => {
     const calls = {
       analysis: 0,
       coverCompositions: 0,
       cvCompositions: 0,
+      evidence: 0,
     }
     const observedReference = {
       document: null as typeof acceptedCv | null,
       revisionId: null as string | null,
     }
+    let approvedCvRevisionId = acceptedCvRevision.id
     const gateway: PreparationGatewayService = {
       analyze: () =>
         Effect.sync(() => {
@@ -258,11 +280,17 @@ describe('job-first preparation workflow', () => {
         Effect.succeed(
           artifactInput.kind === 'cv'
             ? bootstrap(cvEntry)
-            : bootstrap(letterEntry, acceptedCvRevision.id)
+            : bootstrap(letterEntry, approvedCvRevisionId)
         ),
       composeCoverLetter: (_artifactInput, context) =>
-        Effect.sync(() => {
+        Effect.gen(function* () {
           calls.coverCompositions += 1
+          if (calls.coverCompositions === 1) {
+            return yield* new PreparationWorkflowError({
+              message: 'Cover-letter composition failed.',
+              stage: 'composition',
+            })
+          }
           observedReference.document = context.referenceCv
           observedReference.revisionId = context.referenceCvRevisionId
           return {
@@ -288,16 +316,19 @@ describe('job-first preparation workflow', () => {
       enrichApplication: () => Effect.succeed(application),
       ensureApplication: () => Effect.succeed(application),
       planEvidence: () =>
-        Effect.succeed({
-          metadata: { ...generationMetadata, stage: 'evidence' },
-          plan: {
-            requirements: [
-              {
-                evidenceIds: ['fact-1'],
-                requirementId: 'requirement-1',
-              },
-            ],
-          },
+        Effect.sync(() => {
+          calls.evidence += 1
+          return {
+            metadata: { ...generationMetadata, stage: 'evidence' },
+            plan: {
+              requirements: [
+                {
+                  evidenceIds: ['fact-1'],
+                  requirementId: 'requirement-1',
+                },
+              ],
+            },
+          }
         }),
       planCv: () =>
         Effect.succeed({
@@ -388,15 +419,6 @@ describe('job-first preparation workflow', () => {
         expect(Option.isSome(cvProjection)).toBe(true)
         expect(calls.coverCompositions).toBe(0)
 
-        const letterReady = yield* SubscriptionRef.changes(progress.jobs).pipe(
-          Stream.filter(
-            (jobs) =>
-              jobs.get(input.jobId)?.artifacts.coverLetter?.status ===
-              'awaiting_review'
-          ),
-          Stream.runHead,
-          Effect.forkChild
-        )
         const cvApproval = preparationApprovalDeferred('cv')
         const cvToken = yield* DurableDeferred.tokenFromPayload(cvApproval, {
           payload: input,
@@ -406,16 +428,54 @@ describe('job-first preparation workflow', () => {
           token: cvToken,
           value: { revisionId: acceptedCvRevision.id },
         })
-        const letterProjection = yield* Fiber.join(letterReady).pipe(
-          Effect.timeoutOption('1 second')
+        const original = yield* PrepareApplicationWorkflow.execute(input)
+        expect(original.status).toBe('mixed')
+        approvedCvRevisionId = 'a-different-approved-cv'
+        const driftedRetry = yield* retryAiWorkflowJob(input.jobId)
+        const driftedJob = (yield* SubscriptionRef.get(progress.jobs)).get(
+          driftedRetry.jobId
         )
-        expect(Option.isSome(letterProjection)).toBe(true)
+        if (driftedJob === undefined) {
+          return yield* Effect.die('Drifted retry was not reserved.')
+        }
+        const driftedResult = yield* Effect.exit(
+          PrepareApplicationWorkflow.execute(driftedJob.input)
+        )
+        expect(Exit.isFailure(driftedResult)).toBe(true)
+        expect(calls.coverCompositions).toBe(1)
+
+        approvedCvRevisionId = acceptedCvRevision.id
+        const retry = yield* retryAiWorkflowJob(driftedRetry.jobId)
+        const retryProjection = yield* SubscriptionRef.changes(
+          progress.jobs
+        ).pipe(
+          Stream.filter(
+            (jobs) =>
+              jobs.get(retry.jobId)?.artifacts.coverLetter?.status ===
+              'awaiting_review'
+          ),
+          Stream.runHead,
+          Effect.timeout('1 second')
+        )
+        const retryJob = Option.getOrThrow(retryProjection).get(retry.jobId)
+        if (retryJob === undefined) {
+          return yield* Effect.die('Retry job is missing from the projection.')
+        }
+        expect(retryJob.retryOfJobId).toBe(driftedRetry.jobId)
+        expect(retryJob.artifacts.cv).toBeNull()
+        expect(retryJob.input.target).toEqual({
+          _tag: 'ExistingApplication',
+          applicationId: application.id,
+          factsReleaseId: 'facts-release-1',
+          jobSnapshotId: jobSnapshot.id,
+          url: application.postingUrl,
+        })
 
         const letterApproval = preparationApprovalDeferred('cover_letter')
         const letterToken = yield* DurableDeferred.tokenFromPayload(
           letterApproval,
           {
-            payload: input,
+            payload: retryJob.input,
             workflow: PrepareApplicationWorkflow,
           }
         )
@@ -423,14 +483,15 @@ describe('job-first preparation workflow', () => {
           token: letterToken,
           value: { revisionId: letterRevision.id },
         })
-        return yield* PrepareApplicationWorkflow.execute(input)
+        return yield* PrepareApplicationWorkflow.execute(retryJob.input)
       }).pipe(Effect.provide(makeLayer(gateway)))
     )
 
     expect(calls).toEqual({
       analysis: 1,
-      coverCompositions: 1,
+      coverCompositions: 2,
       cvCompositions: 1,
+      evidence: 1,
     })
     expect(observedReference).toEqual({
       document: acceptedCv,
@@ -440,17 +501,11 @@ describe('job-first preparation workflow', () => {
       applicationId: application.id,
       artifacts: [
         {
-          kind: 'cv',
-          revisionId: acceptedCvRevision.id,
-          status: 'approved',
-        },
-        {
           kind: 'cover_letter',
           revisionId: letterRevision.id,
           status: 'approved',
         },
       ],
-      jobId: input.jobId,
       status: 'completed',
     })
   })

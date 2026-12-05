@@ -26,6 +26,7 @@ import {
   LinkIcon,
 } from 'lucide-react'
 import type * as React from 'react'
+import { UiText } from '@/locale/ui-locale'
 
 import { factsSectionLabels } from '../model/catalogue'
 
@@ -38,7 +39,10 @@ const OptionalText = ({
 }) =>
   value === undefined ? null : (
     <span>
-      <span className="text-muted-foreground">{label}:</span> {value}
+      <span className="text-muted-foreground">
+        <UiText message={label} />:
+      </span>{' '}
+      {value}
     </span>
   )
 
@@ -94,7 +98,7 @@ const ReviewedFact = ({
       <div className="min-w-0">
         {label === undefined ? null : (
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {label}
+            <UiText message={label} />
           </p>
         )}
         <p className="mt-1 text-sm/6">{fact.text}</p>
@@ -106,12 +110,12 @@ const ReviewedFact = ({
     <div className="flex flex-wrap gap-1.5">
       {(fact.evidenceIds ?? []).map((id) => (
         <Badge key={id} variant="secondary">
-          evidence · {id}
+          <UiText message={'evidence ·'} /> {id}
         </Badge>
       ))}
       {(fact.assetIds ?? []).map((id) => (
         <Badge key={id} variant="secondary">
-          asset · {id}
+          <UiText message={'asset ·'} /> {id}
         </Badge>
       ))}
     </div>
@@ -195,7 +199,7 @@ const IdentitySection = ({
     {section.languages.length === 0 ? null : (
       <div>
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Languages
+          <UiText message={'Languages'} />
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           {section.languages.map((language) => (
@@ -282,13 +286,15 @@ const EducationSection = ({
         ))}
         {entry.thesis === undefined ? null : (
           <div className="grid gap-3 rounded-md border border-border/70 p-4">
-            <h4 className="font-medium">Thesis · {entry.thesis.title}</h4>
+            <h4 className="font-medium">
+              <UiText message={'Thesis ·'} /> {entry.thesis.title}
+            </h4>
             <ReviewedFact fact={entry.thesis.summary} />
             <LinkList links={entry.thesis.links} />
             <div className="flex flex-wrap gap-1.5">
               {entry.thesis.assetIds.map((id) => (
                 <Badge key={id} variant="secondary">
-                  asset · {id}
+                  <UiText message={'asset ·'} /> {id}
                 </Badge>
               ))}
             </div>
@@ -469,7 +475,7 @@ const FactsSection = ({ section }: { readonly section: FactsSectionV1 }) => (
         </span>
         <span>
           <span className="block font-semibold">
-            {factsSectionLabels[section.kind]}
+            <UiText message={factsSectionLabels[section.kind]} />
           </span>
           <span className="block text-xs text-muted-foreground">
             {section.kind}
@@ -498,9 +504,15 @@ export const FactsCatalogueBrowser = ({
         <EmptyMedia>
           <FileQuestion />
         </EmptyMedia>
-        <EmptyTitle>No matching facts</EmptyTitle>
+        <EmptyTitle>
+          <UiText message={'No matching facts'} />
+        </EmptyTitle>
         <EmptyDescription>
-          Try a different word, identifier, company, project, or technology.
+          <UiText
+            message={
+              'Try a different word, identifier, company, project, or technology.'
+            }
+          />
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

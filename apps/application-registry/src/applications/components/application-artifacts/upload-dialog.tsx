@@ -19,11 +19,11 @@ import * as AsyncResult from 'effect/unstable/reactivity/AsyncResult'
 import * as Atom from 'effect/unstable/reactivity/Atom'
 import { AlertCircle, Upload } from 'lucide-react'
 import * as React from 'react'
-
 import {
   asyncResultErrorMessage,
   expectedErrorMessage,
 } from '@/lib/async-result'
+import { UiText } from '@/locale/ui-locale'
 import {
   type UploadApplicationArtifactInput,
   uploadApplicationArtifact,
@@ -172,22 +172,29 @@ export const UploadApplicationArtifactDialog = ({
         render={
           <Button type="button" size="sm">
             <Upload />
-            Upload artifact
+            <UiText message={'Upload artifact'} />
           </Button>
         }
       />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Upload application artifact</DialogTitle>
+          <DialogTitle>
+            <UiText message={'Upload application artifact'} />
+          </DialogTitle>
           <DialogDescription>
-            Attach a resume, cover letter, or supporting file directly to this
-            application.
+            <UiText
+              message={
+                'Attach a resume, cover letter, or supporting file directly to this application.'
+              }
+            />
           </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={(event) => void submit(event)}>
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label id={categoryLabelId}>Category</Label>
+              <Label id={categoryLabelId}>
+                <UiText message={'Category'} />
+              </Label>
               <Select
                 value={category}
                 options={categoryOptions}
@@ -201,7 +208,9 @@ export const UploadApplicationArtifactDialog = ({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor={fileInputId}>File</Label>
+              <Label htmlFor={fileInputId}>
+                <UiText message={'File'} />
+              </Label>
               <Input
                 ref={fileInput}
                 id={fileInputId}
@@ -212,11 +221,17 @@ export const UploadApplicationArtifactDialog = ({
                 }
               />
               <p className="text-xs text-muted-foreground">
-                The original filename and media type will be preserved.
+                <UiText
+                  message={
+                    'The original filename and media type will be preserved.'
+                  }
+                />
               </p>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor={localeInputId}>Locale (optional)</Label>
+              <Label htmlFor={localeInputId}>
+                <UiText message={'Locale (optional)'} />
+              </Label>
               <Input
                 id={localeInputId}
                 value={locale}
@@ -225,7 +240,7 @@ export const UploadApplicationArtifactDialog = ({
                 onChange={(event) => setLocale(event.currentTarget.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Use the document locale when it is known.
+                <UiText message={'Use the document locale when it is known.'} />
               </p>
             </div>
           </div>
@@ -242,10 +257,10 @@ export const UploadApplicationArtifactDialog = ({
               disabled={saving}
               onClick={close}
             >
-              Cancel
+              <UiText message={'Cancel'} />
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? 'Uploading…' : 'Upload artifact'}
+              {saving ? 'Uploading…' : <UiText message={'Upload artifact'} />}
             </Button>
           </DialogFooter>
         </form>

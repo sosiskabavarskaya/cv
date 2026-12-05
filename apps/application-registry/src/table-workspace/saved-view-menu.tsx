@@ -8,6 +8,7 @@ import {
 import type { Table as TanStackTable } from '@tanstack/react-table'
 import { Bookmark, Check, Pencil, Plus, Settings2, Trash2 } from 'lucide-react'
 import * as React from 'react'
+import { UiText } from '@/locale/ui-locale'
 
 import { SavedViewDialog } from './saved-view-dialog'
 import type { SavedView, SavedViewCopy, TableDensity } from './saved-view-model'
@@ -128,7 +129,7 @@ export const SavedViewMenu = <
               className={className}
             >
               <Settings2 />
-              View
+              <UiText message={'View'} />
               {views.length > 0 ? (
                 <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">
                   {views.length}
@@ -151,7 +152,9 @@ export const SavedViewMenu = <
             />
           ) : null}
           <div className="border-b border-border px-3 py-2.5">
-            <p className="text-sm font-semibold">Saved views</p>
+            <p className="text-sm font-semibold">
+              <UiText message={'Saved views'} />
+            </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {copy.restoreDescription}
             </p>
@@ -160,7 +163,9 @@ export const SavedViewMenu = <
             {views.length === 0 ? (
               <div className="px-3 py-6 text-center">
                 <Bookmark className="mx-auto size-5 text-muted-foreground" />
-                <p className="mt-2 text-sm font-medium">No saved views yet</p>
+                <p className="mt-2 text-sm font-medium">
+                  <UiText message={'No saved views yet'} />
+                </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {copy.emptyDescription}
                 </p>
@@ -237,7 +242,7 @@ export const SavedViewMenu = <
               onClick={beginCreate}
             >
               <Plus />
-              Save current view
+              <UiText message={'Save current view'} />
             </Button>
           </div>
         </PopoverContent>

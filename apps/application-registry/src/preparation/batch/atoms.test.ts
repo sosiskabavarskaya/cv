@@ -108,6 +108,7 @@ describe('batch preparation form', () => {
     const registry = AtomRegistry.make()
     registry.set(batchPreparationFormAtom, {
       includeCoverLetter: true,
+      includeCv: true,
       locale: 'en',
       postingUrls: 'https://jobs.example.test/role',
       prompt: '',
@@ -120,6 +121,7 @@ describe('batch preparation form', () => {
 
     registry.set(batchPreparationFormAtom, {
       includeCoverLetter: true,
+      includeCv: true,
       locale: 'en',
       postingUrls: 'https://jobs.example.test/role',
       prompt: 'x'.repeat(20_001),

@@ -3,6 +3,7 @@ import type {
   ListingAvailability,
 } from '@cv/application-registry-entity'
 import { Badge, type BadgeProps } from '@cv/internal-ui'
+import { UiText } from '@/locale/ui-locale'
 
 import { formatLabel } from '../../../lib/format'
 
@@ -38,4 +39,8 @@ export const StatusBadge = ({
   value,
 }: {
   readonly value: StatusBadgeValue
-}) => <Badge variant={statusBadgeVariant(value)}>{formatLabel(value)}</Badge>
+}) => (
+  <Badge variant={statusBadgeVariant(value)}>
+    <UiText message={formatLabel(value)} />
+  </Badge>
+)
