@@ -16,6 +16,7 @@ describe('desktop IPC schemas', () => {
   test('accepts supported AI providers', () => {
     expect(Schema.is(DesktopAiProviderSchema)('codex')).toBe(true)
     expect(Schema.is(DesktopAiProviderSchema)('antigravity')).toBe(true)
+    expect(Schema.is(DesktopAiProviderSchema)('acprelay')).toBe(true)
     expect(Schema.is(DesktopAiProviderSchema)('unknown')).toBe(false)
   })
 

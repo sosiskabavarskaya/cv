@@ -158,6 +158,43 @@ describe('DesktopAi service status', () => {
     })
   })
 
+  test('reports acprelay status using the health probe', async () => {
+    const fs = FileSystem.makeNoop({
+      exists: () => Effect.succeed(false),
+    })
+    const layer = desktopAiLayer({
+      acpRelayHealthProbe: async () => ({ ok: true }),
+      environment: {
+        CV_ACPRELAY_TOKEN: 'tok',
+        CV_ACPRELAY_URL: 'https://relay.tailnet.ts.net',
+        CV_AI_EFFORT: 'medium',
+        CV_AI_MODEL: 'gemini-3-pro',
+        CV_AI_PROVIDER: 'acprelay',
+      },
+      readAcpRelaySettingsFile: () => null,
+      temporaryPath: '/tmp',
+      userDataPath: '/tmp/user-data',
+    }).pipe(
+      Layer.provide(
+        Layer.merge(Layer.succeed(FileSystem.FileSystem, fs), diagnosticsLayer)
+      )
+    )
+
+    const status = await Effect.runPromise(
+      Effect.flatMap(DesktopAi, (ai) => ai.status).pipe(Effect.provide(layer))
+    )
+
+    expect(status).toEqual({
+      available: true,
+      effort: 'medium',
+      executable: 'wss://relay.tailnet.ts.net/v1/tunnel',
+      message:
+        'Antigravity (acprelay) (model gemini-3-pro, effort medium) is ready via wss://relay.tailnet.ts.net/v1/tunnel (profile antigravity).',
+      model: 'gemini-3-pro',
+      provider: 'acprelay',
+    })
+  })
+
   test('reports invalid env configuration cleanly without crashing startup', async () => {
     const fs = FileSystem.makeNoop({
       exists: () => Effect.succeed(false),

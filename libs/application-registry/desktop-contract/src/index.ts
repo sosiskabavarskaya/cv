@@ -2,7 +2,11 @@ import { RegistryOriginSchema } from '@cv/application-registry-api-contract'
 import { Schema } from 'effect'
 import type { JsonSchema } from 'effect/JsonSchema'
 
-export const DesktopAiProviderSchema = Schema.Literals(['codex', 'antigravity'])
+export const DesktopAiProviderSchema = Schema.Literals([
+  'codex',
+  'antigravity',
+  'acprelay',
+])
 export type DesktopAiProvider = typeof DesktopAiProviderSchema.Type
 
 export const DesktopBridgeErrorCodeSchema = Schema.Literals([

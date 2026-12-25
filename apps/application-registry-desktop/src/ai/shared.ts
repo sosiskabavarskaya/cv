@@ -176,9 +176,11 @@ export const normalizeAiError = (
   ) {
     return new AiProviderError(
       'ai_not_authenticated',
-      provider === 'antigravity'
-        ? 'Antigravity (agy) is not signed in. Sign in with `agy`, then run the workflow again.'
-        : 'The native Codex installation is not signed in. Sign in with Codex, then run the workflow again.',
+      provider === 'acprelay'
+        ? 'acprelay rejected authentication. Check CV_ACPRELAY_TOKEN / mTLS certificates and remote agy sign-in.'
+        : provider === 'antigravity'
+          ? 'Antigravity (agy) is not signed in. Sign in with `agy`, then run the workflow again.'
+          : 'The native Codex installation is not signed in. Sign in with Codex, then run the workflow again.',
       details
     )
   }
@@ -194,13 +196,27 @@ export const normalizeAiError = (
     )
   }
   if (
+    provider === 'acprelay' &&
+    /ECONNREFUSED|EHOSTUNREACH|ENOTFOUND|ECONNRESET|ETIMEDOUT|could not reach|handshake timed out/iu.test(
+      details
+    )
+  ) {
+    return new AiProviderError(
+      'ai_not_available',
+      'Could not reach the configured acprelay server. Check CV_ACPRELAY_URL and network connectivity.',
+      details
+    )
+  }
+  if (
     /ENOENT|not found|cannot find the file|is not recognized/iu.test(details)
   ) {
     return new AiProviderError(
       'ai_not_available',
-      provider === 'antigravity'
-        ? 'The Antigravity CLI (`agy`) executable could not be found. Install `agy` or set CV_AGY_EXECUTABLE, then try again.'
-        : 'The native Codex executable could not be found. Install or update Codex, then run the workflow again.',
+      provider === 'acprelay'
+        ? 'The configured acprelay resource or session was not found.'
+        : provider === 'antigravity'
+          ? 'The Antigravity CLI (`agy`) executable could not be found. Install `agy` or set CV_AGY_EXECUTABLE, then try again.'
+          : 'The native Codex executable could not be found. Install or update Codex, then run the workflow again.',
       details
     )
   }

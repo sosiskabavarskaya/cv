@@ -15,6 +15,13 @@ import {
   DesktopDiagnostics,
   type DesktopDiagnosticsShape,
 } from '../diagnostics'
+import { makeAcpRelayAdapter } from './acprelay'
+import {
+  type AcpRelayHealthResult,
+  type AcpRelayNetworkMode,
+  type AcpRelayTlsConfig,
+  probeAcpRelayHealth,
+} from './acprelay-ws'
 import { makeAntigravityAdapter } from './antigravity'
 import { makeCodexAdapter } from './codex'
 import {
@@ -79,9 +86,16 @@ const findFirstExistingPath = (
   })
 
 export const desktopAiLayer = (options: {
+  readonly acpRelayHealthProbe?: (input: {
+    readonly mode: AcpRelayNetworkMode
+    readonly tls?: AcpRelayTlsConfig
+    readonly token?: string
+    readonly url: string
+  }) => Promise<AcpRelayHealthResult>
   readonly environment?: NodeJS.ProcessEnv
   readonly packagedCodexExecutable?: string
   readonly platform?: NodeJS.Platform
+  readonly readAcpRelaySettingsFile?: (path: string) => string | null
   readonly temporaryPath: string
   readonly userDataPath?: string
 }) =>
@@ -94,6 +108,7 @@ export const desktopAiLayer = (options: {
       const resolution = resolveAiConfig({
         environment,
         packagedCodexExecutable: options.packagedCodexExecutable,
+        readAcpRelaySettingsFile: options.readAcpRelaySettingsFile,
       })
 
       if (!resolution.ok) {
@@ -130,20 +145,31 @@ export const desktopAiLayer = (options: {
           : null
 
       const adapter =
-        config.provider === 'antigravity'
-          ? makeAntigravityAdapter({
+        config.provider === 'acprelay'
+          ? makeAcpRelayAdapter({
+              agentProfile: config.agentProfile,
               effort: config.effort,
-              environment,
-              executable: resolvedAntigravityExecutable ?? 'agy',
+              mode: config.mode,
               model: config.model,
               timeout: config.timeout,
+              tls: config.tls,
+              token: config.token,
+              url: config.url,
             })
-          : makeCodexAdapter({
-              effort: config.effort,
-              environment,
-              executable: config.executable,
-              model: config.model,
-            })
+          : config.provider === 'antigravity'
+            ? makeAntigravityAdapter({
+                effort: config.effort,
+                environment,
+                executable: resolvedAntigravityExecutable ?? 'agy',
+                model: config.model,
+                timeout: config.timeout,
+              })
+            : makeCodexAdapter({
+                effort: config.effort,
+                environment,
+                executable: config.executable,
+                model: config.model,
+              })
 
       const runner = new AiSessionRunner(adapter)
       const summary = formatAiRuntimeSummary({
@@ -151,8 +177,30 @@ export const desktopAiLayer = (options: {
         model: config.model,
         provider: config.provider,
       })
+      const healthProbe = options.acpRelayHealthProbe ?? probeAcpRelayHealth
 
       const status = Effect.gen(function* () {
+        if (config.provider === 'acprelay') {
+          const health = yield* Effect.promise(() =>
+            healthProbe({
+              mode: config.mode,
+              tls: config.tls,
+              token: config.token,
+              url: config.url,
+            })
+          )
+          return {
+            available: health.ok,
+            effort: config.effort,
+            executable: config.url,
+            message: health.ok
+              ? `${summary} is ready via ${config.url} (profile ${config.agentProfile}).`
+              : health.message,
+            model: config.model,
+            provider: 'acprelay',
+          } satisfies DesktopAiStatus
+        }
+
         if (config.provider === 'antigravity') {
           const explicit = config.executable ?? null
           const executable =
@@ -245,7 +293,8 @@ export const desktopAiLayer = (options: {
         execute: (workingDirectory: string) => Promise<Value>
       ) {
         if (
-          config.provider !== 'antigravity' ||
+          (config.provider !== 'antigravity' &&
+            config.provider !== 'acprelay') ||
           options.userDataPath === undefined
         ) {
           return yield* runInIsolatedWorkingDirectory(operationId, execute)
@@ -261,7 +310,7 @@ export const desktopAiLayer = (options: {
               (cause) =>
                 new AiProviderError(
                   'ai_state_initialization_failed',
-                  'Antigravity could not initialize its assistant workspace directory.',
+                  `${config.provider === 'acprelay' ? 'acprelay' : 'Antigravity'} could not initialize its assistant workspace directory.`,
                   String(cause)
                 )
             )

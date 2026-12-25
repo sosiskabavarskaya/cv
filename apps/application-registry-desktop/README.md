@@ -24,13 +24,17 @@ variables always take precedence):
 
 | Variable | Description |
 | --- | --- |
-| `CV_AI_PROVIDER` | Active local AI provider: `codex` (default) or `antigravity`. |
+| `CV_AI_PROVIDER` | Active AI provider: `codex` (default), `antigravity` (local `agy`), or `acprelay` (remote Antigravity via `acprelayd`). |
 | `CV_AI_MODEL` | Optional model slug override (for Antigravity, see `agy models`). If omitted, uses the CLI default. |
 | `CV_AI_EFFORT` | Optional reasoning effort (`minimal` \| `low` \| `medium` \| `high` \| `xhigh` for Codex; `low` \| `medium` \| `high` \| `xhigh` \| `max` for Antigravity). |
 | `CV_AI_EXECUTABLE` | Optional absolute path to the active provider binary. |
 | `CV_AGY_EXECUTABLE` | Optional path to `agy` when using `antigravity` (defaults to `PATH` and `~/.gemini/bin/agy`). |
 | `CV_CODEX_EXECUTABLE` | Optional path to `codex` when using `codex`. |
-| `CV_AI_TIMEOUT` | Optional print-mode timeout for `agy` (for example `10m`, `300s`, `0s`). |
+| `CV_AI_TIMEOUT` | Optional turn timeout for `agy` / `acprelay` (for example `10m`, `300s`, `0s`). |
+| `CV_ACPRELAY_URL` | Remote `acprelayd` URL (`https://...` or `wss://.../v1/tunnel`). Falls back to `ACPRELAY_URL` or `~/.paseo/plugin-settings/acprelay/acprelay.json`. |
+| `CV_ACPRELAY_TOKEN` | Bearer token for `acprelayd`. Falls back to `ACPRELAY_TOKEN` or `acprelay.json`. |
+| `CV_ACPRELAY_MODE` | Network mode: `tailscale` (default) or `direct` (TLS 1.3 + mTLS via `CV_ACPRELAY_TLS_CERT` / `CV_ACPRELAY_TLS_KEY`). |
+| `CV_ACPRELAY_AGENT_PROFILE` | Remote agent profile on `acprelayd` (defaults to `antigravity`). |
 
 ## Build and run
 

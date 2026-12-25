@@ -30,7 +30,12 @@ type AiState =
 
 const providerLabel = (status?: DesktopAiStatus): string => {
   if (status === undefined) return 'Local AI'
-  const name = status.provider === 'antigravity' ? 'Antigravity' : 'Codex'
+  const name =
+    status.provider === 'acprelay'
+      ? 'Antigravity (acprelay)'
+      : status.provider === 'antigravity'
+        ? 'Antigravity'
+        : 'Codex'
   const details = [
     status.model,
     status.effort === null ? null : `effort: ${status.effort}`,

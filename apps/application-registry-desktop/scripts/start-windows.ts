@@ -37,6 +37,23 @@ const forwardedEnvKeys = [
   'CV_AI_EFFORT',
   'CV_AI_TIMEOUT',
   'CV_AGY_TIMEOUT',
+  'CV_ACPRELAY_URL',
+  'CV_ACPRELAY_TOKEN',
+  'CV_ACPRELAY_MODE',
+  'CV_ACPRELAY_AGENT_PROFILE',
+  'CV_ACPRELAY_CONFIG',
+  'CV_ACPRELAY_TLS_CERT',
+  'CV_ACPRELAY_TLS_KEY',
+  'CV_ACPRELAY_TLS_CA',
+  'CV_ACPRELAY_TLS_SERVERNAME',
+  'ACPRELAY_URL',
+  'ACPRELAY_TOKEN',
+  'ACPRELAY_MODE',
+  'ACPRELAY_AGENT_PROFILE',
+  'ACPRELAY_TLS_CERT',
+  'ACPRELAY_TLS_KEY',
+  'ACPRELAY_TLS_CA',
+  'ACPRELAY_TLS_SERVERNAME',
 ] as const
 const forwardedEnvAssignments = forwardedEnvKeys.flatMap((key) => {
   const value = mergedEnv[key]?.trim()
