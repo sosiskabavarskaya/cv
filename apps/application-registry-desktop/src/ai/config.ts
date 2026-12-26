@@ -222,7 +222,13 @@ const loadStoredAcpRelaySettings = (
     ) {
       return {}
     }
-    const record = parsed as Record<string, unknown>
+    const outer = parsed as Record<string, unknown>
+    const record =
+      outer.values !== null &&
+      typeof outer.values === 'object' &&
+      !Array.isArray(outer.values)
+        ? (outer.values as Record<string, unknown>)
+        : outer
     return {
       agentProfile: trimmedString(record.agentProfile),
       mode: trimmedString(record.mode),
